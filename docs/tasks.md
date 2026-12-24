@@ -16,7 +16,7 @@
   - **实现要点**：使用 `pydantic-settings` 强类型加载所有环境变量（模型配置、DB DSN、5 个 MCP URL、RO/RW Token、API Key），校验 Fail-Closed 必填项。
   - **验收命令**：`pytest tests/test_config.py -v && ruff check src tests`
 
-- [ ] **T0.2 `agent-db` 容器编排、建表迁移脚本与异步连接池**
+- [x] **T0.2 `agent-db` 容器编排、建表迁移脚本与异步连接池**
   - **前置依赖**：`T0.1`
   - **交付文件**：`docker-compose.yml` (`agent-deps` profile), `migrations/001_init_agent_db.sql`, `src/sre_agent/db/pool.py`, `src/sre_agent/db/migrate.py`, `tests/test_db_init.py`
   - **实现要点**：拉起 `agent-db (:5433)`，执行 5 张业务表（`incidents`, `alert_dedup`, `approval_tickets`, `service_cooldowns`, `audit_logs`）幂等建表与 `CHECK` 约束验证。
