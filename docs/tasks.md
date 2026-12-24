@@ -22,7 +22,7 @@
   - **实现要点**：拉起 `agent-db (:5433)`，执行 5 张业务表（`incidents`, `alert_dedup`, `approval_tickets`, `service_cooldowns`, `audit_logs`）幂等建表与 `CHECK` 约束验证。
   - **验收命令**：`docker compose --profile agent-deps up -d && python -m sre_agent.db.migrate && pytest tests/test_db_init.py -v`
 
-- [ ] **T0.3 敏感信息脱敏引擎与 HMAC `approval_ticket` 签发/验签库**
+- [x] **T0.3 敏感信息脱敏引擎与 HMAC `approval_ticket` 签发/验签库**
   - **前置依赖**：`T0.1`
   - **交付文件**：`src/sre_agent/security/redaction.py`, `src/sre_agent/security/tickets.py`, `tests/test_security_tickets.py`
   - **实现要点**：实现日志与环境变量正则掩码（`PASSWORD`/`TOKEN`/`KEY`/`Bearer`/`postgres://`）；实现确定性 `params_hash`、`ticket_purpose`（`execute` / `compensate`）与 `hmac.compare_digest` 票据签发、过期与篡改校验。
