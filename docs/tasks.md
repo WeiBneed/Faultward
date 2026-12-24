@@ -10,7 +10,7 @@
   - **交付文件**：`docs/PRD.md`, `docs/architecture.md`, `docs/database_design.md`, `docs/api_design.md`, `docs/lab_and_eval.md`, `docs/tasks.md`, `AGENTS.md`, `README.md`
   - **验收标准**：全部架构边界、12 状态枚举、SQL DDL、MCP Schema 与 18 场景矩阵跨文档一致。
 
-- [ ] **T0.1 Python 工程打包、配置中心与目录骨架初始化**
+- [x] **T0.1 Python 工程打包、配置中心与目录骨架初始化**
   - **前置依赖**：`T0.0`
   - **交付文件**：`pyproject.toml`, `.env.example`, `src/sre_agent/__init__.py`, `src/sre_agent/config.py`, `tests/test_config.py`
   - **实现要点**：使用 `pydantic-settings` 强类型加载所有环境变量（模型配置、DB DSN、5 个 MCP URL、RO/RW Token、API Key），校验 Fail-Closed 必填项。
