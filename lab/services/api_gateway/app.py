@@ -11,6 +11,10 @@ from fastapi import FastAPI, HTTPException, Query
 from opentelemetry.instrumentation.httpx import HTTPXClientInstrumentor
 from pydantic import BaseModel, Field
 
+from lab.services.api_gateway.faults import (
+    maybe_apply_gateway_fault,
+    register_gateway_faults,
+)
 from lab.services.common.telemetry import setup_telemetry
 
 SERVICE_NAME = "api-gateway"
@@ -38,6 +42,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(title="Faultward Lab API Gateway", version=APP_VERSION, lifespan=lifespan)
 logger = setup_telemetry(app, service_name=SERVICE_NAME, app_version=APP_VERSION)
+fault_state = register_gateway_faults(app)
 
 
 @app.get("/health")
@@ -49,6 +54,7 @@ async def health() -> dict[str, str]:
 @app.post("/orders", status_code=201)
 async def create_order(payload: CreateOrderRequest) -> dict:
     """转发下单请求至下游 order-service，统一映射超时与连接异常。"""
+    await maybe_apply_gateway_fault(fault_state)
     client: httpx.AsyncClient = app.state.http_client
     target_url = f"{ORDER_SERVICE_URL.rstrip('/')}/orders"
     try:

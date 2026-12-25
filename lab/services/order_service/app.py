@@ -14,6 +14,7 @@ from psycopg_pool import AsyncConnectionPool
 from pydantic import BaseModel, Field
 
 from lab.services.common.telemetry import setup_telemetry
+from lab.services.order_service.faults import register_order_faults
 
 SERVICE_NAME = "order-service"
 APP_VERSION = os.getenv("APP_VERSION", "v1-stable")
@@ -90,6 +91,7 @@ logger = setup_telemetry(
     app_version=APP_VERSION,
     disk_monitor_path="/tmp/lab_disk",
 )
+fault_state = register_order_faults(app)
 
 
 @app.get("/health")
@@ -153,22 +155,35 @@ async def create_order(payload: OrderCreatePayload) -> dict:
         raise HTTPException(status_code=500, detail=f"Database error: {exc}") from exc
 
     payment_url = f"{PAYMENT_SERVICE_URL.rstrip('/')}/charge"
-    try:
-        pay_resp = await http_client.post(
-            payment_url,
-            json={"order_id": order_id, "amount_cents": total_cents},
-        )
-        if pay_resp.status_code >= 500 or pay_resp.status_code == 429:
-            logger.error("下游 payment-service 扣款失败: status=%s", pay_resp.status_code)
-            raise HTTPException(status_code=502, detail="Payment service rejected charge")
-    except HTTPException:
-        raise
-    except httpx.TimeoutException as exc:
-        logger.error("调用下游 payment-service 超时: %s", exc)
-        raise HTTPException(status_code=504, detail="Payment service timeout") from exc
-    except httpx.HTTPError as exc:
-        logger.error("调用下游 payment-service 连接异常: %s", exc)
-        raise HTTPException(status_code=502, detail="Payment service connection error") from exc
+    attempts = fault_state.retry_storm_attempts if fault_state.retry_storm_enabled else 1
+    last_error: Exception | None = None
+    pay_resp: httpx.Response | None = None
+    for attempt in range(1, attempts + 1):
+        try:
+            pay_resp = await http_client.post(
+                payment_url,
+                json={"order_id": order_id, "amount_cents": total_cents},
+            )
+            if pay_resp.status_code < 500 and pay_resp.status_code != 429:
+                break
+            logger.error(
+                "下游 payment-service 扣款失败 (attempt=%s/%s): status=%s",
+                attempt,
+                attempts,
+                pay_resp.status_code,
+            )
+        except httpx.HTTPError as exc:
+            last_error = exc
+            logger.error(
+                "调用下游 payment-service 异常 (attempt=%s/%s): %s", attempt, attempts, exc
+            )
+
+    if pay_resp is None:
+        if isinstance(last_error, httpx.TimeoutException):
+            raise HTTPException(status_code=504, detail="Payment service timeout") from last_error
+        raise HTTPException(status_code=502, detail="Payment service connection error") from last_error
+    if pay_resp.status_code >= 500 or pay_resp.status_code == 429:
+        raise HTTPException(status_code=502, detail="Payment service rejected charge")
 
     try:
         async with pool.connection(timeout=2.5) as conn, conn.cursor() as cur:

@@ -44,7 +44,7 @@
   - **实现要点**：实现 `POST /orders` 与 `GET /orders`（`api-gateway -> order-service -> payment-service` + `app-postgres` 订单读写 + `app-redis` 热点商品缓存）及各自 `/health` 探针，日志写入命名卷路径 `/var/log/app/<service>.jsonl`。
   - **验收命令**：`ruff check lab/services`
 
-- [ ] **T1.3 受控故障注入开关与双版本行为切换 (`v1-stable` / `v2-buggy`)**
+- [x] **T1.3 受控故障注入开关与双版本行为切换 (`v1-stable` / `v2-buggy`)**
   - **前置依赖**：`T1.2`
   - **交付文件**：`lab/services/order_service/faults.py`, `lab/services/api_gateway/faults.py`, `lab/services/payment_service/faults.py`, `tests/test_lab_fault_switches.py`
   - **实现要点**：仅当 `LAB_FAULT_INJECTION_ENABLED=true` 时注册 `/debug/fault/*`（内存泄漏、CPU burn、DB 连接池泄漏、网关阻塞、无退避重试风暴、支付限流及 `/debug/fault/reset`），支持 `APP_VERSION=v2-buggy` 触发除零回归异常。
