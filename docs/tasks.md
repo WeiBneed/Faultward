@@ -78,7 +78,7 @@
   - **实现要点**：基于官方 `FastMCP` 封装统一 `streamable-http` 启动器、`/health` 端点与 Fail-Closed `Authorization: Bearer` ASGI 鉴权中间件（区分 `MCP_RO_TOKEN` 与 `MCP_RW_TOKEN`）。
   - **验收命令**：`pytest tests/test_mcp_auth.py -v`
 
-- [ ] **T2.2 `prometheus-mcp` (`:8101`, RO) 与除零安全 Z-score 序列压缩器**
+- [x] **T2.2 `prometheus-mcp` (`:8101`, RO) 与除零安全 Z-score 序列压缩器**
   - **前置依赖**：`T2.1`
   - **交付文件**：`mcp_servers/prometheus_mcp/compressor.py`, `mcp_servers/prometheus_mcp/server.py`, `tests/test_prometheus_mcp.py`
   - **实现要点**：实现 `get_service_golden_signals`、`detect_metric_anomalies`、`list_firing_alerts`；处理 $\sigma=0$ 基线除零保护、提取 `first_breach_ts` 并折叠平稳指标，单次返回 `<= 1,000` 估算 tokens。
