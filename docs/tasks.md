@@ -102,7 +102,7 @@
   - **实现要点**：基于 Docker SDK 实现 `list_lab_containers`、`inspect_container`（环境变量强制脱敏）、`get_container_stats`、`get_container_logs_tail`，物理上不包含任何写函数定义。
   - **验收命令**：`pytest tests/test_docker_mcp_ro.py -v`
 
-- [ ] **T2.6 `docker-ops-mcp-rw` (`:8105`, RW) 受控写服务、原子防重放与无路径依赖回滚**
+- [x] **T2.6 `docker-ops-mcp-rw` (`:8105`, RW) 受控写服务、原子防重放与无路径依赖回滚**
   - **前置依赖**：`T0.2`, `T0.3`, `T2.1`
   - **交付文件**：`mcp_servers/docker_ops_mcp/guard.py`, `mcp_servers/docker_ops_mcp/operator.py`, `mcp_servers/docker_ops_mcp/server_rw.py`, `tests/test_docker_mcp_rw_guard.py`
   - **实现要点**：实现独立 `MCP_RW_TOKEN` 鉴权 + HMAC 票据验签 + `agent-db` 原子防重放消费与条件原子 `UPSERT` 10m 冷却锁（仅 `ticket_purpose='compensate'` 跳过）+ `ALLOWED_WRITE_TARGETS` 白名单 + `flush_redis_prefix` 非空前缀护栏 + 基于 Docker SDK 保留原 Compose 网络与命名卷的 `rollback_service`（支持 `"previous"` 快照还原）。
