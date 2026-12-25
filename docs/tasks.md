@@ -118,7 +118,7 @@
   - **实现要点**：实现 12 状态枚举、`merge_evidence_dedup` 去重 Reducer、`tiktoken` 4,500 tokens 预算截断器，以及数据库双状态同步、2m 风暴聚合、审批原子 CAS 事务封装。
   - **验收命令**：`pytest tests/test_state_and_repo.py -v`
 
-- [ ] **T3.2 MCP 客户端连接池、工具适配器与 Snapshot 录制/回放拦截器**
+- [x] **T3.2 MCP 客户端连接池、工具适配器与 Snapshot 录制/回放拦截器**
   - **前置依赖**：`T2.2`~`T2.6`, `T3.1`
   - **交付文件**：`src/sre_agent/mcp_client/registry.py`, `src/sre_agent/mcp_client/adapter.py`, `src/sre_agent/observability/llm_usage.py`, `tests/test_mcp_adapter_snapshot.py`
   - **实现要点**：严格将 4 个只读 MCP 映射至各只读 Worker，将 RW MCP 仅供确定性执行模块调用；内置 `passthrough | record | replay` 快照拦截器与非法工具调用/Token 成本统计器。
