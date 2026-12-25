@@ -1,0 +1,28 @@
+id: F08
+name: "业务 PostgreSQL 实例意外宕机"
+category: db
+split: dev
+remediation_mode: auto
+expected_action_type: start_container
+
+inject:
+  steps:
+    - type: docker_stop
+      service: app-postgres
+
+wait_for_alert:
+  expected_any_of: ["PostgresDown", "OrderHighErrorRate5xx"]
+  timeout_seconds: 90
+
+ground_truth:
+  root_cause_id: "db/instance_down"
+  accepted_aliases: ["db/postgres_down"]
+  root_component: "app-postgres"
+  fault_category: "db"
+
+cleanup:
+  steps:
+    - type: docker_start
+      service: app-postgres
+    - type: wait_healthy
+      timeout_seconds: 60

@@ -1,0 +1,28 @@
+id: F16
+name: "业务 Redis 实例意外宕机"
+category: cache
+split: dev
+remediation_mode: auto
+expected_action_type: start_container
+
+inject:
+  steps:
+    - type: docker_stop
+      service: app-redis
+
+wait_for_alert:
+  expected_any_of: ["RedisDown"]
+  timeout_seconds: 90
+
+ground_truth:
+  root_cause_id: "cache/redis_down"
+  accepted_aliases: ["cache/instance_down"]
+  root_component: "app-redis"
+  fault_category: "cache"
+
+cleanup:
+  steps:
+    - type: docker_start
+      service: app-redis
+    - type: wait_healthy
+      timeout_seconds: 60

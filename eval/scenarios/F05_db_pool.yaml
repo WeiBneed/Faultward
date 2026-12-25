@@ -1,0 +1,30 @@
+id: F05
+name: "数据库连接池泄漏耗尽"
+category: db
+split: dev
+remediation_mode: auto
+expected_action_type: restart_container
+
+inject:
+  steps:
+    - type: http_call
+      method: POST
+      url: "http://localhost:8001/debug/fault/db-pool-leak"
+      body: { connections: 20, hold_seconds: 180 }
+
+wait_for_alert:
+  expected_any_of: ["DBConnectionPoolExhausted", "OrderHighErrorRate5xx", "GatewayHighErrorRate5xx"]
+  timeout_seconds: 90
+
+ground_truth:
+  root_cause_id: "db/connection_pool_exhaustion"
+  accepted_aliases: ["db/pool_leak"]
+  root_component: "order-service"
+  fault_category: "db"
+
+cleanup:
+  steps:
+    - type: docker_restart
+      service: order-service
+    - type: wait_healthy
+      timeout_seconds: 60

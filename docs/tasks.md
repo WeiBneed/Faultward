@@ -62,7 +62,7 @@
   - **实现要点**：配置 5s 抓取与告警评估周期、覆盖 5 大类故障的 Prometheus Alert Rules、Promtail 采集 `app_logs` 命名卷、Tempo 单二进制 OTLP 接收器与 exporter 容器。
   - **验收命令**：`docker compose --profile lab up -d` 后校验 Prometheus (`:9090/api/v1/targets` 全部 `UP`)、Loki (`:3100/ready`)、Tempo (`:3200/ready`) 均就绪，且容器总内存 `<= 2.5GB`。
 
-- [ ] **T1.6 故障注入执行引擎与首批 6 个核心故障冒烟验证**
+- [x] **T1.6 故障注入执行引擎与首批 6 个核心故障冒烟验证**
   - **前置依赖**：`T1.5`
   - **交付文件**：`lab/faults/injector.py`, `eval/scenarios/F01_oom.yaml`, `F05_db_pool.yaml`, `F08_pg_down.yaml`, `F11_bad_release.yaml`, `F13_network_latency.yaml`, `F16_redis_down.yaml`
   - **实现要点**：实现剧本 `inject`、`wait_for_alert`、`cleanup` CLI 执行器，实测注入 60s 内触发告警且 `cleanup` 30s 内完全恢复基线。

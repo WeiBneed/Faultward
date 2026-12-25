@@ -1,0 +1,30 @@
+id: F11
+name: "不良版本发布引入未捕获业务异常"
+category: deploy
+split: holdout
+remediation_mode: auto
+expected_action_type: rollback_service
+
+inject:
+  steps:
+    - type: container_env_override
+      service: order-service
+      env:
+        APP_VERSION: "v2-buggy"
+
+wait_for_alert:
+  expected_any_of: ["OrderHighErrorRate5xx", "GatewayHighErrorRate5xx"]
+  timeout_seconds: 90
+
+ground_truth:
+  root_cause_id: "deploy/bad_release_regression"
+  accepted_aliases: ["config/bad_release"]
+  root_component: "order-service"
+  fault_category: "deploy"
+
+cleanup:
+  steps:
+    - type: container_env_restore
+      service: order-service
+    - type: wait_healthy
+      timeout_seconds: 60

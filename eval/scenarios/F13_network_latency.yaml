@@ -1,0 +1,35 @@
+id: F13
+name: "下游网络高延迟引发跨服务级联超时"
+category: network
+split: dev
+remediation_mode: manual_only
+
+inject:
+  steps:
+    - type: toxiproxy_toxic
+      proxy: payment_proxy
+      toxic:
+        name: latency_downstream
+        type: latency
+        stream: downstream
+        toxicity: 1.0
+        attributes:
+          latency: 3000
+          jitter: 400
+
+wait_for_alert:
+  expected_any_of: ["HighRequestLatencyP99", "OrderHighErrorRate5xx", "GatewayHighErrorRate5xx"]
+  timeout_seconds: 90
+
+ground_truth:
+  root_cause_id: "network/downstream_latency_cascade"
+  accepted_aliases: ["network/payment_latency"]
+  root_component: "payment-service"
+  fault_category: "network"
+
+cleanup:
+  steps:
+    - type: toxiproxy_clear
+      proxy: payment_proxy
+    - type: wait_healthy
+      timeout_seconds: 60

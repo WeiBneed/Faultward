@@ -1,0 +1,30 @@
+id: F01
+name: "内存泄漏触发 OOMKilled"
+category: resource
+split: dev
+remediation_mode: auto
+expected_action_type: restart_container
+
+inject:
+  steps:
+    - type: http_call
+      method: POST
+      url: "http://localhost:8001/debug/fault/mem-leak"
+      body: { mb_per_sec: 25, max_mb: 320 }
+
+wait_for_alert:
+  expected_any_of: ["HighMemoryUsage", "TargetServiceDown", "GatewayHighErrorRate5xx"]
+  timeout_seconds: 90
+
+ground_truth:
+  root_cause_id: "resource/oom_killed"
+  accepted_aliases: ["resource/memory_leak"]
+  root_component: "order-service"
+  fault_category: "resource"
+
+cleanup:
+  steps:
+    - type: docker_restart
+      service: order-service
+    - type: wait_healthy
+      timeout_seconds: 60
