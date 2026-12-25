@@ -1,0 +1,8 @@
+[
+  {
+    "name": "payment_proxy",
+    "listen": "0.0.0.0:18002",
+    "upstream": "payment-service:8002",
+    "enabled": true
+  }
+]

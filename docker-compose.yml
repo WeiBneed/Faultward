@@ -1,4 +1,7 @@
 services:
+  # ============================================================================
+  # Agent 独立状态存储（与靶场业务库物理故障域隔离）
+  # ============================================================================
   agent-db:
     image: postgres:16-alpine
     container_name: faultward-agent-db
@@ -19,5 +22,157 @@ services:
       retries: 10
     restart: unless-stopped
 
+  # ============================================================================
+  # 演练靶场中间件（--profile lab）
+  # ============================================================================
+  app-postgres:
+    image: postgres:16-alpine
+    container_name: app-postgres
+    profiles: ["lab"]
+    command: ["postgres", "-c", "shared_preload_libraries=pg_stat_statements", "-c", "max_connections=60"]
+    environment:
+      POSTGRES_USER: ${LAB_DB_USER:-lab}
+      POSTGRES_PASSWORD: ${LAB_DB_PASSWORD:-lab}
+      POSTGRES_DB: ${LAB_DB_NAME:-orders_db}
+    ports:
+      - "${LAB_DB_PORT:-5432}:5432"
+    volumes:
+      - app_postgres_data:/var/lib/postgresql/data
+    mem_limit: 320m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${LAB_DB_USER:-lab} -d ${LAB_DB_NAME:-orders_db}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  app-redis:
+    image: redis:7-alpine
+    container_name: app-redis
+    profiles: ["lab"]
+    command: ["redis-server", "--maxmemory", "32mb", "--maxmemory-policy", "allkeys-lru"]
+    ports:
+      - "${LAB_REDIS_PORT:-6379}:6379"
+    mem_limit: 96m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  toxiproxy:
+    image: ghcr.io/shopify/toxiproxy:2.9.0
+    container_name: toxiproxy
+    profiles: ["lab"]
+    command: ["-host=0.0.0.0", "-config=/etc/toxiproxy/config.json"]
+    ports:
+      - "${TOXIPROXY_PORT:-8474}:8474"
+    volumes:
+      - ./lab/toxiproxy/config.json:/etc/toxiproxy/config.json:ro
+    mem_limit: 64m
+    restart: unless-stopped
+
+  # ============================================================================
+  # 演练靶场 3 个核心交易微服务（严格仅使用命名卷 app_logs，零宿主机相对路径挂载）
+  # ============================================================================
+  payment-service:
+    build:
+      context: .
+      dockerfile: lab/services/Dockerfile
+    image: faultward-payment-service:latest
+    container_name: payment-service
+    profiles: ["lab"]
+    command: ["uvicorn", "lab.services.payment_service.app:app", "--host", "0.0.0.0", "--port", "8002"]
+    environment:
+      APP_VERSION: ${PAYMENT_APP_VERSION:-v1-stable}
+      APP_LOG_DIR: /var/log/app
+      LAB_FAULT_INJECTION_ENABLED: ${LAB_FAULT_INJECTION_ENABLED:-true}
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://tempo:4318/v1/traces
+    ports:
+      - "8002:8002"
+    volumes:
+      - app_logs:/var/log/app
+    mem_limit: 160m
+    restart: unless-stopped
+
+  order-service:
+    build:
+      context: .
+      dockerfile: lab/services/Dockerfile
+    image: faultward-order-service:latest
+    container_name: order-service
+    profiles: ["lab"]
+    command: ["uvicorn", "lab.services.order_service.app:app", "--host", "0.0.0.0", "--port", "8001"]
+    environment:
+      APP_VERSION: ${ORDER_APP_VERSION:-v1-stable}
+      APP_LOG_DIR: /var/log/app
+      DATABASE_URL: postgresql://${LAB_DB_USER:-lab}:${LAB_DB_PASSWORD:-lab}@app-postgres:5432/${LAB_DB_NAME:-orders_db}
+      REDIS_URL: redis://app-redis:6379/0
+      PAYMENT_SERVICE_URL: http://toxiproxy:18002
+      LAB_FAULT_INJECTION_ENABLED: ${LAB_FAULT_INJECTION_ENABLED:-true}
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://tempo:4318/v1/traces
+    ports:
+      - "8001:8001"
+    volumes:
+      - app_logs:/var/log/app
+    tmpfs:
+      - /tmp/lab_disk:size=16m
+    depends_on:
+      app-postgres:
+        condition: service_healthy
+      app-redis:
+        condition: service_healthy
+      toxiproxy:
+        condition: service_started
+      payment-service:
+        condition: service_started
+    mem_limit: 256m
+    restart: unless-stopped
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: lab/services/Dockerfile
+    image: faultward-api-gateway:latest
+    container_name: api-gateway
+    profiles: ["lab"]
+    command: ["uvicorn", "lab.services.api_gateway.app:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      APP_VERSION: ${GATEWAY_APP_VERSION:-v1-stable}
+      APP_LOG_DIR: /var/log/app
+      ORDER_SERVICE_URL: http://order-service:8001
+      LAB_FAULT_INJECTION_ENABLED: ${LAB_FAULT_INJECTION_ENABLED:-true}
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://tempo:4318/v1/traces
+    ports:
+      - "18000:8000"
+    volumes:
+      - app_logs:/var/log/app
+    depends_on:
+      order-service:
+        condition: service_started
+    mem_limit: 160m
+    restart: unless-stopped
+
+  loadgen:
+    build:
+      context: .
+      dockerfile: lab/services/Dockerfile
+    image: faultward-loadgen:latest
+    container_name: loadgen
+    profiles: ["lab"]
+    command: ["python", "-m", "lab.loadgen.runner"]
+    environment:
+      LOADGEN_TARGET_URL: http://api-gateway:8000
+      LOADGEN_RPS: ${LOADGEN_RPS:-10}
+      LOADGEN_CONCURRENCY: ${LOADGEN_CONCURRENCY:-4}
+    depends_on:
+      api-gateway:
+        condition: service_started
+    mem_limit: 96m
+    restart: unless-stopped
+
 volumes:
   agent_db_data:
+  app_postgres_data:
+  app_logs:

@@ -25,6 +25,7 @@ RUN pip install --no-cache-dir \
 
 COPY lab/__init__.py /app/lab/__init__.py
 COPY lab/services /app/lab/services
+COPY lab/loadgen /app/lab/loadgen
 
 # 默认启动入口由 docker-compose.yml 按服务分别覆盖
 CMD ["uvicorn", "lab.services.api_gateway.app:app", "--host", "0.0.0.0", "--port", "8000"]

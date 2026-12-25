@@ -50,7 +50,7 @@
   - **实现要点**：仅当 `LAB_FAULT_INJECTION_ENABLED=true` 时注册 `/debug/fault/*`（内存泄漏、CPU burn、DB 连接池泄漏、网关阻塞、无退避重试风暴、支付限流及 `/debug/fault/reset`），支持 `APP_VERSION=v2-buggy` 触发除零回归异常。
   - **验收命令**：`pytest tests/test_lab_fault_switches.py -v`
 
-- [ ] **T1.4 靶场中间件、Toxiproxy 代理与 `loadgen` 稳态压测器编排**
+- [x] **T1.4 靶场中间件、Toxiproxy 代理与 `loadgen` 稳态压测器编排**
   - **前置依赖**：`T1.3`
   - **交付文件**：`lab/loadgen/runner.py`, `lab/toxiproxy/init_proxies.py`, `docker-compose.yml` (`lab` 业务与中间件部分)
   - **实现要点**：编排 `app-postgres`（初始化 10 万测试行与索引）、`app-redis`（`maxmemory 32mb`）、`toxiproxy`（监听 `:18002` 转发 `payment-service:8002`）及 10~15 RPS `loadgen`。
