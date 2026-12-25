@@ -124,7 +124,7 @@
   - **实现要点**：严格将 4 个只读 MCP 映射至各只读 Worker，将 RW MCP 仅供确定性执行模块调用；内置 `passthrough | record | replay` 快照拦截器与非法工具调用/Token 成本统计器。
   - **验收命令**：`pytest tests/test_mcp_adapter_snapshot.py -v`
 
-- [ ] **T3.3 `Triage` 分诊节点与 4 路上下文隔离只读 Worker (`Send` 并行扇出)**
+- [x] **T3.3 `Triage` 分诊节点与 4 路上下文隔离只读 Worker (`Send` 并行扇出)**
   - **前置依赖**：`T3.2`
   - **交付文件**：`src/sre_agent/graph/nodes/triage.py`, `src/sre_agent/graph/nodes/workers.py`, `tests/test_graph_workers.py`
   - **实现要点**：锚定故障窗与基线窗；基于 `FAST_MODEL` 实现 `MetricsWorker`、`LogsWorker`、`TracesWorker`、`InfraWorker`（各自最多 3 轮工具调用、超时 20s，单路异常隔离不崩主图）。
