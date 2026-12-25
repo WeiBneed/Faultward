@@ -1,0 +1,43 @@
+# Prometheus 配置文件：5 秒高频抓取与告警规则评估
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+scrape_configs:
+  - job_name: "api-gateway"
+    static_configs:
+      - targets: ["api-gateway:8000"]
+        labels:
+          service: "api-gateway"
+
+  - job_name: "order-service"
+    static_configs:
+      - targets: ["order-service:8001"]
+        labels:
+          service: "order-service"
+
+  - job_name: "payment-service"
+    static_configs:
+      - targets: ["payment-service:8002"]
+        labels:
+          service: "payment-service"
+
+  - job_name: "postgres-exporter"
+    static_configs:
+      - targets: ["postgres-exporter:9187"]
+        labels:
+          service: "app-postgres"
+
+  - job_name: "redis-exporter"
+    static_configs:
+      - targets: ["redis-exporter:9121"]
+        labels:
+          service: "app-redis"

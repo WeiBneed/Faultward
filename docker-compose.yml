@@ -172,6 +172,100 @@ services:
     mem_limit: 96m
     restart: unless-stopped
 
+  # ============================================================================
+  # 演练靶场可观测三大支柱（Prometheus / Alertmanager / Loki+Promtail / Tempo / Exporters）
+  # ============================================================================
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:v0.16.0
+    container_name: postgres-exporter
+    profiles: ["lab"]
+    environment:
+      DATA_SOURCE_NAME: postgresql://${LAB_DB_USER:-lab}:${LAB_DB_PASSWORD:-lab}@app-postgres:5432/${LAB_DB_NAME:-orders_db}?sslmode=disable
+    depends_on:
+      app-postgres:
+        condition: service_healthy
+    mem_limit: 64m
+    restart: unless-stopped
+
+  redis-exporter:
+    image: oliver006/redis_exporter:v1.66.0-alpine
+    container_name: redis-exporter
+    profiles: ["lab"]
+    environment:
+      REDIS_ADDR: redis://app-redis:6379
+    depends_on:
+      app-redis:
+        condition: service_healthy
+    mem_limit: 48m
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.0.1
+    container_name: prometheus
+    profiles: ["lab"]
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.retention.time=24h"
+    ports:
+      - "${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./lab/observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./lab/observability/alerts.yml:/etc/prometheus/alerts.yml:ro
+    mem_limit: 320m
+    restart: unless-stopped
+
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    container_name: alertmanager
+    profiles: ["lab"]
+    command:
+      - "--config.file=/etc/alertmanager/alertmanager.yml"
+    ports:
+      - "${ALERTMANAGER_PORT:-9093}:9093"
+    volumes:
+      - ./lab/observability/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    mem_limit: 64m
+    restart: unless-stopped
+
+  loki:
+    image: grafana/loki:3.2.1
+    container_name: loki
+    profiles: ["lab"]
+    command: ["-config.file=/etc/loki/local-config.yaml"]
+    ports:
+      - "${LOKI_PORT:-3100}:3100"
+    volumes:
+      - ./lab/observability/loki-config.yml:/etc/loki/local-config.yaml:ro
+    mem_limit: 320m
+    restart: unless-stopped
+
+  promtail:
+    image: grafana/promtail:3.2.1
+    container_name: promtail
+    profiles: ["lab"]
+    command: ["-config.file=/etc/promtail/config.yml"]
+    volumes:
+      - ./lab/observability/promtail-config.yml:/etc/promtail/config.yml:ro
+      - app_logs:/var/log/app:ro
+    depends_on:
+      - loki
+    mem_limit: 96m
+    restart: unless-stopped
+
+  tempo:
+    image: grafana/tempo:2.6.1
+    container_name: tempo
+    profiles: ["lab"]
+    command: ["-config.file=/etc/tempo.yaml"]
+    ports:
+      - "${TEMPO_PORT:-3200}:3200"
+    volumes:
+      - ./lab/observability/tempo-config.yml:/etc/tempo.yaml:ro
+    mem_limit: 160m
+    restart: unless-stopped
+
 volumes:
   agent_db_data:
   app_postgres_data:

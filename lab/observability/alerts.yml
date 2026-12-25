@@ -1,0 +1,106 @@
+# 演练靶场快速收敛告警规则（覆盖资源、数据库、配置/发布、网络级联、缓存 5 大类故障）
+groups:
+  - name: faultward_lab_alerts
+    rules:
+      # --- A. 资源与容量类 ---
+      - alert: HighMemoryUsage
+        expr: app_process_memory_rss_bytes > 180 * 1024 * 1024
+        for: 10s
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.service }} 进程内存占用超过 180MB"
+
+      - alert: HighCPUUsage
+        expr: app_process_cpu_percent > 85
+        for: 15s
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.service }} 进程 CPU 使用率超过 85%"
+
+      - alert: DiskSpaceExhausted
+        expr: app_disk_free_bytes{path="/tmp/lab_disk"} < 2 * 1024 * 1024
+        for: 10s
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.service }} /tmp/lab_disk 剩余空间不足 2MB"
+
+      # --- B. 服务存活与 5xx / 延迟类（覆盖发布回归、配置错配、级联超时） ---
+      - alert: TargetServiceDown
+        expr: up{job=~"api-gateway|order-service|payment-service"} == 0
+        for: 10s
+        labels:
+          severity: critical
+        annotations:
+          summary: "业务微服务 {{ $labels.service }} 抓取失败或已宕机"
+
+      - alert: OrderHighErrorRate5xx
+        expr: |
+          (sum(rate(http_requests_total{service="order-service",status=~"5.."}[30s]))
+          / clamp_min(sum(rate(http_requests_total{service="order-service"}[30s])), 0.001)) > 0.2
+        for: 10s
+        labels:
+          severity: critical
+          service: order-service
+        annotations:
+          summary: "order-service 5xx 错误率超过 20%"
+
+      - alert: GatewayHighErrorRate5xx
+        expr: |
+          (sum(rate(http_requests_total{service="api-gateway",status=~"5.."}[30s]))
+          / clamp_min(sum(rate(http_requests_total{service="api-gateway"}[30s])), 0.001)) > 0.2
+        for: 10s
+        labels:
+          severity: critical
+          service: api-gateway
+        annotations:
+          summary: "api-gateway 5xx 错误率超过 20%"
+
+      - alert: HighRequestLatencyP99
+        expr: |
+          histogram_quantile(0.99, sum by (le, service) (rate(http_request_duration_seconds_bucket[30s]))) > 1.0
+        for: 15s
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.service }} P99 响应延迟超过 1.0 秒"
+
+      # --- C. 数据库类 ---
+      - alert: PostgresDown
+        expr: pg_up == 0
+        for: 10s
+        labels:
+          severity: critical
+          service: app-postgres
+        annotations:
+          summary: "业务数据库 app-postgres 不可用"
+
+      - alert: DBConnectionPoolExhausted
+        expr: sum(pg_stat_activity_count) > 25
+        for: 10s
+        labels:
+          severity: critical
+          service: app-postgres
+        annotations:
+          summary: "app-postgres 活跃连接数超过安全阈值"
+
+      # --- D. 缓存类 ---
+      - alert: RedisDown
+        expr: redis_up == 0
+        for: 10s
+        labels:
+          severity: critical
+          service: app-redis
+        annotations:
+          summary: "业务缓存 app-redis 不可用"
+
+      - alert: RedisMemoryFull
+        expr: (redis_memory_used_bytes / clamp_min(redis_memory_max_bytes, 1)) > 0.9
+        for: 10s
+        labels:
+          severity: critical
+          service: app-redis
+        annotations:
+          summary: "app-redis 内存占用超过 90%"

@@ -56,7 +56,7 @@
   - **实现要点**：编排 `app-postgres`（初始化 10 万测试行与索引）、`app-redis`（`maxmemory 32mb`）、`toxiproxy`（监听 `:18002` 转发 `payment-service:8002`）及 10~15 RPS `loadgen`。
   - **验收命令**：`docker compose --profile lab up -d app-postgres app-redis toxiproxy api-gateway order-service payment-service loadgen` 并确认 `http://localhost:18000/health` 返回 `200`。
 
-- [ ] **T1.5 可观测三大支柱（Prometheus / Alertmanager / Loki / Tempo）与快速告警规则**
+- [x] **T1.5 可观测三大支柱（Prometheus / Alertmanager / Loki / Tempo）与快速告警规则**
   - **前置依赖**：`T1.4`
   - **交付文件**：`lab/observability/prometheus.yml`, `lab/observability/alerts.yml`, `lab/observability/alertmanager.yml`, `lab/observability/loki-config.yml`, `lab/observability/promtail-config.yml`, `lab/observability/tempo-config.yml`, `docker-compose.yml` (`lab` 可观测部分)
   - **实现要点**：配置 5s 抓取与告警评估周期、覆盖 5 大类故障的 Prometheus Alert Rules、Promtail 采集 `app_logs` 命名卷、Tempo 单二进制 OTLP 接收器与 exporter 容器。
