@@ -130,7 +130,7 @@
   - **实现要点**：锚定故障窗与基线窗；基于 `FAST_MODEL` 实现 `MetricsWorker`、`LogsWorker`、`TracesWorker`、`InfraWorker`（各自最多 3 轮工具调用、超时 20s，单路异常隔离不崩主图）。
   - **验收命令**：`pytest tests/test_graph_workers.py -v`
 
-- [ ] **T3.4 `DeterministicGate`、`CausalVerify` 后置硬校验器与 `RemediationPlan` 分流节点**
+- [x] **T3.4 `DeterministicGate`、`CausalVerify` 后置硬校验器与 `RemediationPlan` 分流节点**
   - **前置依赖**：`T3.3`
   - **交付文件**：`src/sre_agent/graph/nodes/deterministic_gate.py`, `src/sre_agent/graph/nodes/causal_verify.py`, `src/sre_agent/graph/nodes/remediation_plan.py`, `tests/test_causal_verify_and_plan.py`
   - **实现要点**：实现单次缺失维度补采与 `InsufficientEvidence` 门控；实现 `cited_evidence_ids` 存在性硬剔除、时序倒置 `0.8x` 软惩罚、`< 0.45` 拒答阈值；实现动作白名单映射、冷却期检查及 `auto` (`awaiting_approval`) vs `manual_only` (`manual_required`) 分流。
