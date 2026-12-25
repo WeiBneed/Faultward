@@ -112,7 +112,7 @@
 
 ## Milestone 3：控制面、LangGraph 状态机与 Streamlit 审批台
 
-- [ ] **T3.1 核心 State 模型、幂等去重 Reducer、`cl100k_base` 预算器与 `IncidentRepository`**
+- [x] **T3.1 核心 State 模型、幂等去重 Reducer、`cl100k_base` 预算器与 `IncidentRepository`**
   - **前置依赖**：`T0.2`
   - **交付文件**：`src/sre_agent/graph/state.py`, `src/sre_agent/graph/budget.py`, `src/sre_agent/db/incidents_repo.py`, `tests/test_state_and_repo.py`
   - **实现要点**：实现 12 状态枚举、`merge_evidence_dedup` 去重 Reducer、`tiktoken` 4,500 tokens 预算截断器，以及数据库双状态同步、2m 风暴聚合、审批原子 CAS 事务封装。
