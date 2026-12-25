@@ -142,7 +142,7 @@
   - **实现要点**：接入 `AsyncPostgresSaver`；确保 `interrupt()` 前零非幂等副作用；实现执行前 `PreCheck`（已恢复则走 `resolved_externally`）、60s 连续 3 次健康探针及可补偿失败自动 `Rollback` (`rolled_back`) / 不可补偿直接 `escalated`。
   - **验收命令**：`pytest tests/test_graph_hitl_and_rollback.py -v`
 
-- [ ] **T3.6 FastAPI 控制面服务 (`:8080`)、异步审批恢复与启动崩溃恢复协调器**
+- [x] **T3.6 FastAPI 控制面服务 (`:8080`)、异步审批恢复与启动崩溃恢复协调器**
   - **前置依赖**：`T3.5`
   - **交付文件**：`src/sre_agent/api/security.py`, `src/sre_agent/api/recovery.py`, `src/sre_agent/api/routes/webhooks.py`, `src/sre_agent/api/routes/incidents.py`, `src/sre_agent/api/routes/health.py`, `src/sre_agent/api/main.py`, `tests/test_api_control_plane.py`
   - **实现要点**：实现 Fail-Closed 鉴权、Webhook `resolved` 幂等扣减与 2m 风暴聚合、`/approve` 同步 CAS 抢锁签票据后返 `202` 异步恢复、`/reject` 原子 CAS 与 Checkpoint 收敛、启动期只读态续跑与 `executing` 中断安全升级 `escalated`、60s 审批超期回收协程以及 `/metrics` 指标暴露。
