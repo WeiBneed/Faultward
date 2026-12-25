@@ -136,7 +136,7 @@
   - **实现要点**：实现单次缺失维度补采与 `InsufficientEvidence` 门控；实现 `cited_evidence_ids` 存在性硬剔除、时序倒置 `0.8x` 软惩罚、`< 0.45` 拒答阈值；实现动作白名单映射、冷却期检查及 `auto` (`awaiting_approval`) vs `manual_only` (`manual_required`) 分流。
   - **验收命令**：`pytest tests/test_causal_verify_and_plan.py -v`
 
-- [ ] **T3.5 零副作用 `HITL_Approval` 节点与 `PreCheck → Execute → VerifyHealth → Rollback` 闭环**
+- [x] **T3.5 零副作用 `HITL_Approval` 节点与 `PreCheck → Execute → VerifyHealth → Rollback` 闭环**
   - **前置依赖**：`T2.6`, `T3.4`
   - **交付文件**：`src/sre_agent/graph/nodes/hitl_approval.py`, `src/sre_agent/graph/nodes/execute_verify.py`, `src/sre_agent/graph/builder.py`, `tests/test_graph_hitl_and_rollback.py`
   - **实现要点**：接入 `AsyncPostgresSaver`；确保 `interrupt()` 前零非幂等副作用；实现执行前 `PreCheck`（已恢复则走 `resolved_externally`）、60s 连续 3 次健康探针及可补偿失败自动 `Rollback` (`rolled_back`) / 不可补偿直接 `escalated`。
