@@ -32,7 +32,7 @@
 
 ## Milestone 1：微服务演练靶场 (`lab/`) 与可观测三大支柱
 
-- [ ] **T1.1 靶场微服务公共遥测 SDK（OTel + Prometheus/`psutil` + JSON 日志）**
+- [x] **T1.1 靶场微服务公共遥测 SDK（OTel + Prometheus/`psutil` + JSON 日志）**
   - **前置依赖**：`T0.1`
   - **交付文件**：`lab/services/common/telemetry.py`, `tests/test_lab_telemetry.py`
   - **实现要点**：封装 FastAPI 一键挂载函数：自动开启 OpenTelemetry FastAPI/HTTPX/SQLAlchemy/Redis 埋点、暴露 `/metrics`（含 `psutil` 进程内存/CPU、活跃请求数、磁盘剩余空间）及含 `trace_id` 的单行 JSON 文件日志输出。

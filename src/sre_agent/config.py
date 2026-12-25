@@ -1,4 +1,4 @@
-"""Centralized Fail-Closed configuration loaded via pydantic-settings."""
+"""基于 pydantic-settings 的集中式 Fail-Closed 配置中心。"""
 
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ DEFAULT_ALLOWED_WRITE_TARGETS: Final[tuple[str, ...]] = (
 
 
 class FaultwardSettings(BaseSettings):
-    """Fail-Closed application settings for Faultward control plane and tools."""
+    """Faultward 控制面与工具层的 Fail-Closed 运行时配置。"""
 
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -45,39 +45,39 @@ class FaultwardSettings(BaseSettings):
         case_sensitive=False,
     )
 
-    # --- Required Security Secrets (Fail-Closed) ---
-    faultward_api_key: SecretStr = Field(..., description="Control plane X-API-Key")
-    webhook_secret: SecretStr = Field(..., description="Alertmanager Bearer webhook secret")
-    ticket_hmac_secret: SecretStr = Field(..., description="HMAC-SHA256 secret for approval tickets")
-    mcp_ro_token: SecretStr = Field(..., description="Bearer token for RO MCP servers (:8101-:8104)")
-    mcp_rw_token: SecretStr = Field(..., description="Bearer token for RW MCP server (:8105)")
+    # --- 必填安全密钥（Fail-Closed，缺失或为空直接拒绝启动） ---
+    faultward_api_key: SecretStr = Field(..., description="控制面管理 API 密钥 (X-API-Key)")
+    webhook_secret: SecretStr = Field(..., description="Alertmanager Webhook Bearer 鉴权密钥")
+    ticket_hmac_secret: SecretStr = Field(..., description="一次性审批票据 HMAC-SHA256 签名密钥")
+    mcp_ro_token: SecretStr = Field(..., description="只读 MCP 服务 (:8101-:8104) Bearer Token")
+    mcp_rw_token: SecretStr = Field(..., description="受控写 MCP 服务 (:8105) 独立 Bearer Token")
 
-    # --- Independent Agent Database ---
+    # --- 独立 Agent 状态库（与靶场业务库物理故障域隔离） ---
     agent_db_dsn: str = Field(
         default="postgresql://faultward:faultward@localhost:5433/agent_db",
-        description="PostgreSQL DSN for isolated agent-db",
+        description="独立 agent-db PostgreSQL 连接串",
     )
 
-    # --- LLM Configuration ---
-    llm_api_key: SecretStr = Field(..., description="OpenAI-compatible LLM API key")
+    # --- 大模型分层配置（OpenAI 兼容协议） ---
+    llm_api_key: SecretStr = Field(..., description="OpenAI 兼容协议 LLM API 密钥")
     llm_base_url: str = Field(default="https://api.openai.com/v1")
     fast_model: str = Field(default="gpt-4o-mini")
     main_model: str = Field(default="gpt-4o")
     llm_temperature: float = Field(default=0.0, ge=0.0, le=1.0)
 
-    # --- 5 Independent streamable-http MCP Endpoints ---
+    # --- 5 个独立 streamable-http MCP 服务端点 ---
     prometheus_mcp_url: str = Field(default="http://localhost:8101/mcp")
     loki_mcp_url: str = Field(default="http://localhost:8102/mcp")
     tempo_mcp_url: str = Field(default="http://localhost:8103/mcp")
     docker_ops_mcp_ro_url: str = Field(default="http://localhost:8104/mcp")
     docker_ops_mcp_rw_url: str = Field(default="http://localhost:8105/mcp")
 
-    # --- Observability Backends ---
+    # --- 可观测后端地址（供只读 MCP 服务拉取数据） ---
     prometheus_url: str = Field(default="http://localhost:9090")
     loki_url: str = Field(default="http://localhost:3100")
     tempo_url: str = Field(default="http://localhost:3200")
 
-    # --- Runtime Budgets & Guardrails ---
+    # --- 运行时预算与安全护栏 ---
     max_evidence_tokens: int = Field(default=4500, ge=500, le=16000)
     worker_timeout_seconds: int = Field(default=20, ge=5, le=120)
     worker_max_turns: int = Field(default=3, ge=1, le=6)
@@ -85,10 +85,10 @@ class FaultwardSettings(BaseSettings):
     ticket_ttl_minutes: int = Field(default=10, ge=1, le=30)
     cooldown_minutes: int = Field(default=10, ge=1, le=60)
 
-    # --- Write Target Whitelist ---
+    # --- 受控写操作目标服务白名单（可通过 .env 覆盖为目标业务服务） ---
     allowed_write_targets: list[str] = Field(
         default_factory=lambda: list(DEFAULT_ALLOWED_WRITE_TARGETS),
-        description="Explicit whitelist of containers eligible for guarded write operations",
+        description="允许执行受控写操作的目标容器服务白名单",
     )
 
     lab_fault_injection_enabled: bool = Field(default=False)
@@ -127,5 +127,5 @@ class FaultwardSettings(BaseSettings):
 
 @lru_cache(maxsize=1)
 def get_settings() -> FaultwardSettings:
-    """Return cached singleton settings instance."""
+    """返回全局缓存的单例配置对象。"""
     return FaultwardSettings()

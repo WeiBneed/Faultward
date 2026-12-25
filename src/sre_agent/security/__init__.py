@@ -1,1 +1,1 @@
-"""Security utilities: log/env redaction and HMAC-SHA256 approval tickets."""
+"""安全组件：日志/环境变量脱敏引擎与 HMAC-SHA256 一次性审批票据库。"""

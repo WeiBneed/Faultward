@@ -1,4 +1,4 @@
-"""Unit tests for Fail-Closed FaultwardSettings configuration."""
+"""Fail-Closed 配置中心单元测试。"""
 
 from __future__ import annotations
 

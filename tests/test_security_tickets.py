@@ -1,4 +1,4 @@
-"""Unit tests for sensitive data redaction and HMAC approval ticket verification."""
+"""敏感信息脱敏引擎与 HMAC 审批票据单元测试。"""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Integration tests for agent-db schema migration and CHECK constraints."""
+"""agent-db 建表迁移幂等性与 CHECK 约束集成测试。"""
 
 from __future__ import annotations
 

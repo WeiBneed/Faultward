@@ -1,4 +1,4 @@
-"""Idempotent SQL migration runner for agent-db (`python -m sre_agent.db.migrate`)."""
+"""agent-db 幂等 SQL 迁移执行器（`python -m sre_agent.db.migrate`）。"""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ async def run_migrations(
     dsn: str | None = None,
     migrations_dir: Path | None = None,
 ) -> list[str]:
-    """Execute all sorted `.sql` files in `migrations_dir` idempotently."""
+    """按文件名排序幂等执行迁移目录下的全部 `.sql` 脚本。"""
     target_dir = migrations_dir or DEFAULT_MIGRATIONS_DIR
     sql_files = sorted(target_dir.glob("*.sql"))
     applied: list[str] = []
@@ -33,7 +33,7 @@ async def run_migrations(
 
 
 def main() -> None:
-    # Ensure Windows Proactor/Selector compatibility for psycopg async
+    # Windows 下 psycopg 异步模式需要 Selector 事件循环
     if hasattr(asyncio, "WindowsSelectorEventLoopPolicy"):
         asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
     applied = asyncio.run(run_migrations())

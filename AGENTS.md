@@ -44,7 +44,7 @@
 
 ## 3. 编码、测试与数据诚信规范
 
-- **Python 版本与工具链**：Python 3.11+、全异步 I/O（`async/await` + `httpx.AsyncClient` + `psycopg_pool.AsyncConnectionPool`）、Pydantic v2 强类型 Schema、`ruff` 静态检查与格式化、`pytest` + `pytest-asyncio` 自动化测试。
+- **Python 版本与工具链**：Python 3.11+、全异步 I/O（`async/await` + `httpx.AsyncClient` + `psycopg_pool.AsyncConnectionPool`）、Pydantic v2 强类型 Schema、`ruff` 静态检查与格式化、`pytest` + `pytest-asyncio` 自动化测试；**所有代码注释与文档字符串（docstring）统一使用中文**。
 - **配置管理**：所有密钥、URL、模型名称（`FAST_MODEL` / `MAIN_MODEL`）统一通过 `pydantic-settings` 从 `.env` 加载；所有鉴权模块严格执行 **Fail-Closed**（未配置密钥直接拒绝请求）。
 - **测试准入要求**：按 `docs/tasks.md` 原子任务推进，每完成一个子任务必须运行其对应的验收测试命令并通过；评测与 `LLM-as-Judge` 统一固定 `temperature=0`。
 - **Git 提交规范（Conventional Commits）**：

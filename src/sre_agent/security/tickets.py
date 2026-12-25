@@ -1,4 +1,4 @@
-"""HMAC-SHA256 one-time approval ticket signing and Fail-Closed verification."""
+"""受控写操作的 HMAC-SHA256 一次性审批票据签发与 Fail-Closed 验签库。"""
 
 from __future__ import annotations
 
@@ -28,11 +28,11 @@ _CANONICAL_PARAM_KEYS: dict[str, tuple[str, ...]] = {
 
 
 class TicketVerificationError(ValueError):
-    """Raised when an approval ticket fails HMAC, expiry, or parameter checks."""
+    """票据 HMAC 签名无效、已过期、用途/参数不匹配或密钥未配置时抛出。"""
 
 
 class ApprovalTicket(BaseModel):
-    """Signed one-time authorization ticket for guarded write operations."""
+    """经 HMAC 签名的一次性写操作授权票据。"""
 
     ticket_id: str = Field(..., min_length=8)
     incident_id: str = Field(..., min_length=1)
@@ -41,12 +41,12 @@ class ApprovalTicket(BaseModel):
     target_service: str = Field(..., min_length=1)
     params_hash: str = Field(..., min_length=64, max_length=64)
     approver: str = Field(..., min_length=1)
-    expires_at: str = Field(..., description="ISO8601 UTC expiration timestamp")
+    expires_at: str = Field(..., description="ISO8601 UTC 过期时间戳")
     signature: str = Field(..., min_length=64, max_length=64)
 
 
 def canonical_action_params(action_type: str, params: dict[str, Any]) -> dict[str, Any]:
-    """Extract canonical action parameters, strictly excluding ticket and dry_run."""
+    """提取动作的规范化参数字典，严格排除 ticket 与 dry_run 字段。"""
     allowed_keys = _CANONICAL_PARAM_KEYS.get(action_type)
     if allowed_keys is None:
         raise TicketVerificationError(f"Unsupported action_type: {action_type}")
@@ -61,7 +61,7 @@ def canonical_action_params(action_type: str, params: dict[str, Any]) -> dict[st
 
 
 def compute_params_hash(action_type: str, params: dict[str, Any]) -> str:
-    """Compute deterministic SHA-256 hex digest of canonical action parameters."""
+    """计算规范化动作参数的确定性 SHA-256 十六进制摘要。"""
     canonical = canonical_action_params(action_type, params)
     serialized = json.dumps(canonical, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return hashlib.sha256(serialized).hexdigest()
@@ -103,7 +103,7 @@ def sign_ticket(
     ttl_minutes: int = 10,
     now: datetime | None = None,
 ) -> ApprovalTicket:
-    """Mint and HMAC-sign a new one-time ApprovalTicket."""
+    """签发并计算 HMAC-SHA256 签名的新一次性审批票据。"""
     current_time = (now or datetime.now(UTC)).astimezone(UTC)
     expires_dt = current_time + timedelta(minutes=ttl_minutes)
     expires_at = expires_dt.isoformat().replace("+00:00", "Z")
@@ -142,7 +142,7 @@ def verify_ticket(
     expected_params: dict[str, Any],
     now: datetime | None = None,
 ) -> ApprovalTicket:
-    """Verify HMAC signature, TTL, action/target binding, and params_hash (Fail-Closed)."""
+    """Fail-Closed 校验票据的 HMAC 签名、TTL、动作/目标绑定与参数哈希。"""
     if not secret or not secret.strip():
         raise TicketVerificationError("TICKET_HMAC_SECRET must not be empty (Fail-Closed)")
 

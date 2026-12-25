@@ -1,1 +1,1 @@
-"""Async database pool and migration utilities for isolated agent-db."""
+"""独立 agent-db 的异步连接池与 SQL 迁移工具模块。"""
