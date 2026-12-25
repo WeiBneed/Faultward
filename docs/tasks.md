@@ -38,7 +38,7 @@
   - **实现要点**：封装 FastAPI 一键挂载函数：自动开启 OpenTelemetry FastAPI/HTTPX/SQLAlchemy/Redis 埋点、暴露 `/metrics`（含 `psutil` 进程内存/CPU、活跃请求数、磁盘剩余空间）及含 `trace_id` 的单行 JSON 文件日志输出。
   - **验收命令**：`pytest tests/test_lab_telemetry.py -v`
 
-- [ ] **T1.2 演练靶场 3 个核心交易微服务正常业务链路**
+- [x] **T1.2 演练靶场 3 个核心交易微服务正常业务链路**
   - **前置依赖**：`T1.1`
   - **交付文件**：`lab/services/api_gateway/app.py`, `lab/services/order_service/app.py`, `lab/services/payment_service/app.py`, `lab/services/Dockerfile`
   - **实现要点**：实现 `POST /orders` 与 `GET /orders`（`api-gateway -> order-service -> payment-service` + `app-postgres` 订单读写 + `app-redis` 热点商品缓存）及各自 `/health` 探针，日志写入命名卷路径 `/var/log/app/<service>.jsonl`。
