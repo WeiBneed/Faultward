@@ -90,7 +90,7 @@
   - **实现要点**：实现 `get_error_log_clusters` 与 `search_logs_by_trace`；每次调用独立初始化内存 `Drain3` 实例（验证跨次调用零状态残留）、前置脱敏、Traceback 折叠与 `<= 1,800` tokens 预算截断。
   - **验收命令**：`pytest tests/test_loki_mcp.py -v`
 
-- [ ] **T2.4 `tempo-mcp` (`:8103`, RO) 与 Span 独占耗时瀑布摘要器**
+- [x] **T2.4 `tempo-mcp` (`:8103`, RO) 与 Span 独占耗时瀑布摘要器**
   - **前置依赖**：`T2.1`
   - **交付文件**：`mcp_servers/tempo_mcp/waterfall.py`, `mcp_servers/tempo_mcp/server.py`, `tests/test_tempo_mcp.py`
   - **实现要点**：实现 `find_slow_or_error_traces` 与 `get_trace_waterfall`，计算父子 Span `self_time_ms` 与 `bottleneck_service`，剥离冗余标签控制在 `<= 1,000` tokens。
