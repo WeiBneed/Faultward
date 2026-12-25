@@ -96,7 +96,7 @@
   - **实现要点**：实现 `find_slow_or_error_traces` 与 `get_trace_waterfall`，计算父子 Span `self_time_ms` 与 `bottleneck_service`，剥离冗余标签控制在 `<= 1,000` tokens。
   - **验收命令**：`pytest tests/test_tempo_mcp.py -v`
 
-- [ ] **T2.5 `docker-ops-mcp-ro` (`:8104`, RO) 只读容器诊断服务**
+- [x] **T2.5 `docker-ops-mcp-ro` (`:8104`, RO) 只读容器诊断服务**
   - **前置依赖**：`T2.1`
   - **交付文件**：`mcp_servers/docker_ops_mcp/server_ro.py`, `tests/test_docker_mcp_ro.py`
   - **实现要点**：基于 Docker SDK 实现 `list_lab_containers`、`inspect_container`（环境变量强制脱敏）、`get_container_stats`、`get_container_logs_tail`，物理上不包含任何写函数定义。
