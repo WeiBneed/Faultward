@@ -72,7 +72,7 @@
 
 ## Milestone 2：5 个独立 `streamable-http` MCP Server 与预过滤
 
-- [ ] **T2.1 MCP HTTP 服务公共基座与 Bearer Token 鉴权中间件**
+- [x] **T2.1 MCP HTTP 服务公共基座与 Bearer Token 鉴权中间件**
   - **前置依赖**：`T0.3`
   - **交付文件**：`mcp_servers/common/auth.py`, `mcp_servers/common/server_base.py`, `tests/test_mcp_auth.py`
   - **实现要点**：基于官方 `FastMCP` 封装统一 `streamable-http` 启动器、`/health` 端点与 Fail-Closed `Authorization: Bearer` ASGI 鉴权中间件（区分 `MCP_RO_TOKEN` 与 `MCP_RW_TOKEN`）。
