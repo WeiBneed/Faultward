@@ -84,7 +84,7 @@
   - **实现要点**：实现 `get_service_golden_signals`、`detect_metric_anomalies`、`list_firing_alerts`；处理 $\sigma=0$ 基线除零保护、提取 `first_breach_ts` 并折叠平稳指标，单次返回 `<= 1,000` 估算 tokens。
   - **验收命令**：`pytest tests/test_prometheus_mcp.py -v`
 
-- [ ] **T2.3 `loki-mcp` (`:8102`, RO) 与无状态 `Drain3` 日志模板聚类器**
+- [x] **T2.3 `loki-mcp` (`:8102`, RO) 与无状态 `Drain3` 日志模板聚类器**
   - **前置依赖**：`T2.1`
   - **交付文件**：`mcp_servers/loki_mcp/clustering.py`, `mcp_servers/loki_mcp/server.py`, `tests/test_loki_mcp.py`
   - **实现要点**：实现 `get_error_log_clusters` 与 `search_logs_by_trace`；每次调用独立初始化内存 `Drain3` 实例（验证跨次调用零状态残留）、前置脱敏、Traceback 折叠与 `<= 1,800` tokens 预算截断。
