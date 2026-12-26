@@ -164,7 +164,7 @@
   - **实现要点**：完成全部 18 个 YAML 剧本定义并通过 Schema 校验与逐个注入/清理可复现验证。
   - **验收命令**：`pytest tests/test_scenario_schemas.py -v`
 
-- [ ] **T4.2 单 Agent ReAct 无预过滤对照基线与 5 维评测指标计算器**
+- [x] **T4.2 单 Agent ReAct 无预过滤对照基线与 5 维评测指标计算器**
   - **前置依赖**：`T3.6`
   - **交付文件**：`eval/baseline_react.py`, `eval/metrics.py`, `eval/judge.py`, `tests/test_eval_metrics.py`
   - **实现要点**：实现无预过滤单 Agent 基线；实现结构化 Top-1/Top-3 匹配、证据引用存在率、`temperature=0` `LLM-as-Judge` 语义支持率、拆解 MTTR、非法工具率与 Token 账单统计器（统一 `X/Y (XX.X%)` 格式）。
