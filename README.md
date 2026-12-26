@@ -136,3 +136,7 @@ python -m eval.runner --mode replay --dataset eval/snapshots --runs 3 --output e
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | 单 Agent ReAct 无预过滤基线 | `[待填实测值]` | `[待填实测值]` | `[待填实测值]` | `[待填实测值]` | `[待填实测值]` | `[待填实测值]` | `[待填实测值]` |
 | **Faultward（完整方案）** | **`[待填实测值]`** | **`[待填实测值]`** | **`[待填实测值]`** | **`[待填实测值]`** | **`[待填实测值]`** | **`[待填实测值]`** | **`[待填实测值]`** |
+
+### 已完成的工程与离线回放验证（可追溯实测记录）
+- **全量自动化测试套件**：`pytest -v` **59/59 (100.0%)** 通过，`ruff check .` 零警告（含 `agent-db` 原子防重放/冷却锁、LangGraph `AsyncPostgresSaver` 跨进程重启恢复、R01 验证失败自动补偿回滚）。
+- **离线快照回放管线验证**：`python -m eval.runner --mode replay --dataset eval/snapshots --runs 3 --output eval/reports/replay_verify` 实测非法工具调用率 **`0/126 (0.0%)`**，原始报告见 [eval/reports/replay_verify/report.md](eval/reports/replay_verify/report.md)（真实 LLM 实盘准确率与 Token 成本待填入 `.env` 密钥后运行 `--mode live` 自动回填上表）。

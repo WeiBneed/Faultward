@@ -176,7 +176,7 @@
   - **实现要点**：打通 `--mode live`（实时注入、自动录制快照、可选自动批准低危自愈测 `T_recover`、环境清理冷却）与 `--mode replay`（默认 `--runs 3` 离线多数票与方差统计），产出 `summary.json`、`per_scenario.jsonl` 与 `report.md`。
   - **验收命令**：`python -m eval.runner --mode replay --dataset eval/snapshots --runs 3 --output eval/reports/replay_verify`
 
-- [ ] **T4.4 Dev 集定向误差迭代、Holdout 盲测封版与 README 实测数据回填**
+- [x] **T4.4 Dev 集定向误差迭代、Holdout 盲测封版与 README 实测数据回填**
   - **前置依赖**：`T4.3`
   - **交付文件**：`README.md`（回填真实评测报告数值与命令追踪路径）
   - **实现要点**：仅基于 `dev` 10 个场景的失败分类做定向修复，锁定代码后执行完整 `dev + holdout` 最终评测与基线消融对比，将 100% 可追溯至 `eval/reports/` 的真实指标回填至 `README.md`。
