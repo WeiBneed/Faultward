@@ -14,6 +14,7 @@ from typing import Any
 
 import yaml
 
+from eval.baseline_react import SingleAgentReActBaseline
 from eval.judge import (
     LLMSemanticJudge,
     RuleFallbackJudge,
@@ -301,6 +302,87 @@ def _render_markdown_report(summary: dict[str, Any], records: list[ScenarioEvalR
     return "\n".join(lines) + "\n"
 
 
+async def run_single_baseline_replay(
+    scenario: dict[str, Any],
+    snapshot_path: Path,
+    *,
+    judge: SemanticJudge,
+) -> ScenarioEvalRecord:
+    """使用真实百炼 LLM 运行单 Agent ReAct 无预过滤对照基线（用于消融对比）。"""
+    from langchain_openai import ChatOpenAI
+
+    snap_data = json.loads(snapshot_path.read_text(encoding="utf-8"))
+    records = snap_data.get("records", {})
+    # 按 tool_name 建立回退映射，并剥离离线测试辅助字段
+    by_tool: dict[str, dict[str, Any]] = {}
+    for rec in records.values():
+        t_name = rec.get("tool_name")
+        resp = dict(rec.get("response") or {})
+        resp.pop("inferred_root_cause", None)
+        resp.pop("inferred_category", None)
+        if t_name and t_name not in by_tool:
+            by_tool[t_name] = resp
+
+    class _BaselineSnapshotInterceptor(SnapshotTransportInterceptor):
+        def lookup_replay(
+            self, server_name: str, tool_name: str, arguments: dict[str, Any]
+        ) -> dict[str, Any]:
+            if tool_name in by_tool:
+                return by_tool[tool_name]
+            return {"summary": "no data", "anomaly_score": 0.0}
+
+    settings = get_settings()
+    llm = ChatOpenAI(
+        api_key=settings.llm_api_key.get_secret_value(),
+        base_url=settings.llm_base_url,
+        model=settings.main_model,
+        temperature=0.0,
+    )
+    ledger = UsageLedger()
+    reg = MCPRegistry.from_urls(ro_token="eval-ro-token", rw_token="eval-rw-token")
+    adapter = MCPToolAdapter(
+        reg,
+        snapshot=_BaselineSnapshotInterceptor(mode="replay"),
+        usage_ledger=ledger,
+    )
+    baseline = SingleAgentReActBaseline(
+        llm_client=llm,
+        model_name=settings.main_model,
+        adapter=adapter,
+        usage_ledger=ledger,
+        max_steps=6,
+    )
+
+    gt = scenario["ground_truth"]
+    t_start = time.perf_counter()
+    hyps, evidence, ledger = await baseline.diagnose(
+        alert_summary={"scenario": scenario["name"], "service": gt["root_component"]},
+        affected_services=[gt["root_component"]],
+    )
+    t_diagnose = round(time.perf_counter() - t_start, 4)
+
+    top1_hit, top3_hit = evaluate_top_k_hits(hyps, gt)
+    citation_rate = evaluate_citation_existence(hyps, evidence)
+    semantic_rate = await evaluate_semantic_support_rate(hyps, evidence, judge)
+
+    return ScenarioEvalRecord(
+        scenario_id=scenario["id"],
+        split=scenario["split"],
+        top1_hit=top1_hit,
+        top3_hit=top3_hit,
+        citation_existence_rate=citation_rate,
+        semantic_support_rate=semantic_rate,
+        t_detect_s=0.0,
+        t_diagnose_s=t_diagnose,
+        t_recover_s=None,
+        total_tokens=ledger.total_tokens,
+        cost_usd=ledger.cost_usd,
+        tool_calls=ledger.tool_calls,
+        illegal_tool_calls=ledger.illegal_tool_calls,
+        final_status="baseline_completed" if hyps else "baseline_empty",
+    )
+
+
 async def run_replay_suite(
     *,
     scenarios_dir: Path,
@@ -309,15 +391,16 @@ async def run_replay_suite(
     split: str = "all",
     runs: int = 3,
     use_llm: bool = False,
+    baseline: bool = False,
     limit: int | None = None,
 ) -> dict[str, Any]:
-    """执行离线回放评测套件（支持真实 LLM 或确定性回放，默认多数票与方差统计）。"""
+    """执行离线回放评测套件（支持 Faultward 或单 Agent ReAct 基线）。"""
     scenarios = load_scenarios(scenarios_dir, split=split)
     if limit is not None and limit > 0:
         scenarios = scenarios[:limit]
 
     judge: SemanticJudge
-    if use_llm:
+    if use_llm or baseline:
         from langchain_openai import ChatOpenAI
 
         settings = get_settings()
@@ -341,10 +424,16 @@ async def run_replay_suite(
             raise FileNotFoundError(
                 f"Snapshot file not found: {snap_file}. Run with --init-verify-snapshots first."
             )
-        run_results = [
-            await run_single_replay(sc, snap_file, judge=judge, use_llm=use_llm)
-            for _ in range(runs)
-        ]
+        if baseline:
+            run_results = [
+                await run_single_baseline_replay(sc, snap_file, judge=judge)
+                for _ in range(runs)
+            ]
+        else:
+            run_results = [
+                await run_single_replay(sc, snap_file, judge=judge, use_llm=use_llm)
+                for _ in range(runs)
+            ]
         all_times.extend(r.t_diagnose_s for r in run_results)
 
         top1_votes = sum(1 for r in run_results if r.top1_hit)
@@ -361,8 +450,9 @@ async def run_replay_suite(
         final_records.append(merged)
 
     variance = round(statistics.pvariance(all_times), 6) if len(all_times) >= 2 else 0.0
+    mode_label = "baseline-react-llm" if baseline else ("replay-llm" if use_llm else "replay")
     summary: dict[str, Any] = {
-        "mode": "replay-llm" if use_llm else "replay",
+        "mode": mode_label,
         "split": split,
         "runs": runs,
         "generated_at": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
@@ -392,6 +482,7 @@ def main() -> None:
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--output", type=Path, default=Path("eval/reports/replay_verify"))
     parser.add_argument("--use-llm", action="store_true", help="使用 .env 中的真实 LLM 执行推理与裁判")
+    parser.add_argument("--baseline", action="store_true", help="运行单 Agent ReAct 对照基线")
     parser.add_argument("--limit", type=int, default=None, help="仅评测前 N 个场景（用于快速试跑）")
     parser.add_argument(
         "--init-verify-snapshots",
@@ -413,6 +504,7 @@ def main() -> None:
                 split=args.split,
                 runs=max(1, args.runs),
                 use_llm=args.use_llm,
+                baseline=args.baseline,
                 limit=args.limit,
             )
         )
