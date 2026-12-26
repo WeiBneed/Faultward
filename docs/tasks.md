@@ -148,7 +148,7 @@
   - **实现要点**：实现 Fail-Closed 鉴权、Webhook `resolved` 幂等扣减与 2m 风暴聚合、`/approve` 同步 CAS 抢锁签票据后返 `202` 异步恢复、`/reject` 原子 CAS 与 Checkpoint 收敛、启动期只读态续跑与 `executing` 中断安全升级 `escalated`、60s 审批超期回收协程以及 `/metrics` 指标暴露。
   - **验收命令**：`pytest tests/test_api_control_plane.py -v`
 
-- [ ] **T3.7 Streamlit 值班审批控制台 (`:8501`) 与跨进程重启/自动回滚端到端联调**
+- [x] **T3.7 Streamlit 值班审批控制台 (`:8501`) 与跨进程重启/自动回滚端到端联调**
   - **前置依赖**：`T1.6`, `T3.6`
   - **交付文件**：`ui/app.py`, `docker-compose.yml` (`agent` 与 `ui` profiles 完整补齐), `eval/scenarios/R01_rollback_drill.yaml`, `tests/test_e2e_restart_resume.py`
   - **实现要点**：实现工单状态栏、4 路证据卡片、Top-3 假设与置信度展示、【批准执行】/【拒绝】按钮与实时状态轮询；实测审批挂起期重启 FastAPI 后无缝恢复，以及 `R01` 验证失败自动回滚。

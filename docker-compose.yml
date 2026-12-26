@@ -266,6 +266,109 @@ services:
     mem_limit: 160m
     restart: unless-stopped
 
+  # ---------------------------------------------------------------------------
+  # Control Plane & 5 Independent streamable-http MCP Servers (--profile agent)
+  # 生产控制面完全独立于 lab/，仅依赖 agent-db
+  # ---------------------------------------------------------------------------
+  prometheus-mcp:
+    image: python:3.12-slim
+    container_name: faultward-prometheus-mcp
+    profiles: ["agent"]
+    working_dir: /app
+    command: ["python", "-m", "mcp_servers.prometheus_mcp.server"]
+    env_file: [".env"]
+    ports:
+      - "8101:8101"
+    mem_limit: 128m
+    restart: unless-stopped
+
+  loki-mcp:
+    image: python:3.12-slim
+    container_name: faultward-loki-mcp
+    profiles: ["agent"]
+    working_dir: /app
+    command: ["python", "-m", "mcp_servers.loki_mcp.server"]
+    env_file: [".env"]
+    ports:
+      - "8102:8102"
+    mem_limit: 128m
+    restart: unless-stopped
+
+  tempo-mcp:
+    image: python:3.12-slim
+    container_name: faultward-tempo-mcp
+    profiles: ["agent"]
+    working_dir: /app
+    command: ["python", "-m", "mcp_servers.tempo_mcp.server"]
+    env_file: [".env"]
+    ports:
+      - "8103:8103"
+    mem_limit: 128m
+    restart: unless-stopped
+
+  docker-ops-mcp-ro:
+    image: python:3.12-slim
+    container_name: faultward-docker-ops-mcp-ro
+    profiles: ["agent"]
+    working_dir: /app
+    command: ["python", "-m", "mcp_servers.docker_ops_mcp.server_ro"]
+    env_file: [".env"]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    ports:
+      - "8104:8104"
+    mem_limit: 128m
+    restart: unless-stopped
+
+  docker-ops-mcp-rw:
+    image: python:3.12-slim
+    container_name: faultward-docker-ops-mcp-rw
+    profiles: ["agent"]
+    working_dir: /app
+    command: ["python", "-m", "mcp_servers.docker_ops_mcp.server_rw"]
+    env_file: [".env"]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      agent-db:
+        condition: service_healthy
+    ports:
+      - "8105:8105"
+    mem_limit: 128m
+    restart: unless-stopped
+
+  sre-agent:
+    image: python:3.12-slim
+    container_name: faultward-sre-agent
+    profiles: ["agent"]
+    working_dir: /app
+    command: ["uvicorn", "sre_agent.api.main:app", "--host", "0.0.0.0", "--port", "8080"]
+    env_file: [".env"]
+    depends_on:
+      agent-db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    mem_limit: 256m
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # Streamlit On-Call Approval Console (--profile ui)
+  # ---------------------------------------------------------------------------
+  streamlit-ui:
+    image: python:3.12-slim
+    container_name: faultward-streamlit-ui
+    profiles: ["ui"]
+    working_dir: /app
+    command: ["streamlit", "run", "ui/app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+    environment:
+      FAULTWARD_API_URL: "http://sre-agent:8080"
+    env_file: [".env"]
+    ports:
+      - "8501:8501"
+    mem_limit: 256m
+    restart: unless-stopped
+
 volumes:
   agent_db_data:
   app_postgres_data:
