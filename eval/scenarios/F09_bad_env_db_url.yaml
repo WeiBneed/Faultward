@@ -1,0 +1,30 @@
+id: F09
+name: "错误数据库环境变量引发启动崩溃"
+category: config
+split: dev
+remediation_mode: auto
+expected_action_type: rollback_service
+
+inject:
+  steps:
+    - type: container_env_override
+      service: order-service
+      env:
+        DATABASE_URL: "postgresql://app:app@app-postgres:5999/orders"
+
+wait_for_alert:
+  expected_any_of: ["ServiceDown", "GatewayHighErrorRate5xx"]
+  timeout_seconds: 90
+
+ground_truth:
+  root_cause_id: "config/bad_env_db_url"
+  accepted_aliases: ["config/bad_env"]
+  root_component: "order-service"
+  fault_category: "config"
+
+cleanup:
+  steps:
+    - type: container_env_restore
+      service: order-service
+    - type: wait_healthy
+      timeout_seconds: 60

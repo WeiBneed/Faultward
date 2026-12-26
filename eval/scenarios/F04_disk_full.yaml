@@ -1,0 +1,27 @@
+id: F04
+name: "临时挂载盘空间写满 ENOSPC"
+category: resource
+split: holdout
+remediation_mode: manual_only
+
+inject:
+  steps:
+    - type: http_post
+      url: "http://localhost:8001/debug/fault/fill-disk"
+
+wait_for_alert:
+  expected_any_of: ["OrderHighErrorRate5xx", "GatewayHighErrorRate5xx"]
+  timeout_seconds: 90
+
+ground_truth:
+  root_cause_id: "resource/disk_full"
+  accepted_aliases: ["resource/enospc"]
+  root_component: "order-service"
+  fault_category: "resource"
+
+cleanup:
+  steps:
+    - type: http_post
+      url: "http://localhost:8001/debug/fault/reset"
+    - type: wait_healthy
+      timeout_seconds: 60

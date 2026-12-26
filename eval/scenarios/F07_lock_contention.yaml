@@ -1,0 +1,27 @@
+id: F07
+name: "未提交长事务引发写行锁阻塞"
+category: db
+split: holdout
+remediation_mode: manual_only
+
+inject:
+  steps:
+    - type: http_post
+      url: "http://localhost:8001/debug/fault/db-lock"
+
+wait_for_alert:
+  expected_any_of: ["OrderHighLatencyP95", "OrderHighErrorRate5xx"]
+  timeout_seconds: 90
+
+ground_truth:
+  root_cause_id: "db/lock_contention"
+  accepted_aliases: ["db/row_lock_timeout"]
+  root_component: "app-postgres"
+  fault_category: "db"
+
+cleanup:
+  steps:
+    - type: http_post
+      url: "http://localhost:8001/debug/fault/reset"
+    - type: wait_healthy
+      timeout_seconds: 60

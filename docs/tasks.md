@@ -158,7 +158,7 @@
 
 ## Milestone 4：18 场景全量评测套件、消融对比与交付打磨
 
-- [ ] **T4.1 补齐全部 18 个标准化故障剧本 (`10 Dev` + `8 Holdout`)**
+- [x] **T4.1 补齐全部 18 个标准化故障剧本 (`10 Dev` + `8 Holdout`)**
   - **前置依赖**：`T1.6`
   - **交付文件**：`eval/scenarios/F01_*.yaml` ~ `eval/scenarios/F18_*.yaml`, `tests/test_scenario_schemas.py`
   - **实现要点**：完成全部 18 个 YAML 剧本定义并通过 Schema 校验与逐个注入/清理可复现验证。

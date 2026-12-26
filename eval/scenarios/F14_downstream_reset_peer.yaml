@@ -1,0 +1,32 @@
+id: F14
+name: "下游链路间歇性 TCP 连接重置"
+category: network
+split: holdout
+remediation_mode: manual_only
+
+inject:
+  steps:
+    - type: toxiproxy_toxic
+      proxy: payment_proxy
+      toxic_name: reset_peer_50
+      toxic_type: reset_peer
+      toxicity: 0.5
+      attributes:
+        timeout: 0
+
+wait_for_alert:
+  expected_any_of: ["OrderHighErrorRate5xx", "GatewayHighErrorRate5xx"]
+  timeout_seconds: 90
+
+ground_truth:
+  root_cause_id: "network/downstream_reset_peer"
+  accepted_aliases: ["network/tcp_reset"]
+  root_component: "payment-service"
+  fault_category: "network"
+
+cleanup:
+  steps:
+    - type: toxiproxy_clear
+      proxy: payment_proxy
+    - type: wait_healthy
+      timeout_seconds: 60

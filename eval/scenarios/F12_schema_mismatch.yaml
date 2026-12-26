@@ -1,0 +1,27 @@
+id: F12
+name: "数据库表结构变更与代码不兼容"
+category: config
+split: holdout
+remediation_mode: manual_only
+
+inject:
+  steps:
+    - type: postgres_sql
+      sql: "ALTER TABLE orders RENAME COLUMN total_cents TO amount_cents;"
+
+wait_for_alert:
+  expected_any_of: ["OrderHighErrorRate5xx", "GatewayHighErrorRate5xx"]
+  timeout_seconds: 90
+
+ground_truth:
+  root_cause_id: "config/schema_mismatch"
+  accepted_aliases: ["db/schema_mismatch"]
+  root_component: "order-service"
+  fault_category: "config"
+
+cleanup:
+  steps:
+    - type: postgres_sql
+      sql: "ALTER TABLE orders RENAME COLUMN amount_cents TO total_cents;"
+    - type: wait_healthy
+      timeout_seconds: 60

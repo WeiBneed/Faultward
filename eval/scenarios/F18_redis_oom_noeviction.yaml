@@ -1,0 +1,28 @@
+id: F18
+name: "Redis 内存写满触发 noeviction 拒写"
+category: cache
+split: holdout
+remediation_mode: auto
+expected_action_type: flush_redis_prefix
+
+inject:
+  steps:
+    - type: http_post
+      url: "http://localhost:8001/debug/fault/redis-bloat?prefix=test_bloat:"
+
+wait_for_alert:
+  expected_any_of: ["RedisMemoryFull", "OrderHighErrorRate5xx"]
+  timeout_seconds: 90
+
+ground_truth:
+  root_cause_id: "cache/redis_oom_noeviction"
+  accepted_aliases: ["cache/redis_memory_full"]
+  root_component: "app-redis"
+  fault_category: "cache"
+
+cleanup:
+  steps:
+    - type: http_post
+      url: "http://localhost:8001/debug/fault/reset"
+    - type: wait_healthy
+      timeout_seconds: 60

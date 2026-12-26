@@ -1,0 +1,27 @@
+id: F03
+name: "网关阻塞引发并发工作池耗尽"
+category: resource
+split: holdout
+remediation_mode: manual_only
+
+inject:
+  steps:
+    - type: http_post
+      url: "http://localhost:18000/debug/fault/block-io"
+
+wait_for_alert:
+  expected_any_of: ["GatewayHighLatencyP95", "GatewayHighErrorRate5xx"]
+  timeout_seconds: 90
+
+ground_truth:
+  root_cause_id: "resource/worker_pool_exhaustion"
+  accepted_aliases: ["resource/thread_pool_exhaustion"]
+  root_component: "api-gateway"
+  fault_category: "resource"
+
+cleanup:
+  steps:
+    - type: http_post
+      url: "http://localhost:18000/debug/fault/reset"
+    - type: wait_healthy
+      timeout_seconds: 60

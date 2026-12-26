@@ -1,0 +1,27 @@
+id: F02
+name: "计算密集型负载打满 CPU"
+category: resource
+split: dev
+remediation_mode: manual_only
+
+inject:
+  steps:
+    - type: http_post
+      url: "http://localhost:8001/debug/fault/cpu-burn?workers=2"
+
+wait_for_alert:
+  expected_any_of: ["OrderHighLatencyP95", "GatewayHighLatencyP95"]
+  timeout_seconds: 90
+
+ground_truth:
+  root_cause_id: "resource/cpu_saturation"
+  accepted_aliases: ["resource/cpu_throttling"]
+  root_component: "order-service"
+  fault_category: "resource"
+
+cleanup:
+  steps:
+    - type: http_post
+      url: "http://localhost:8001/debug/fault/reset"
+    - type: wait_healthy
+      timeout_seconds: 60

@@ -1,0 +1,31 @@
+id: F15
+name: "无退避重试风暴放大下游过载"
+category: network
+split: dev
+remediation_mode: manual_only
+
+inject:
+  steps:
+    - type: http_post
+      url: "http://localhost:8001/debug/fault/retry-storm?retries=5"
+    - type: http_post
+      url: "http://localhost:8002/debug/fault/rate-limit?rate=0.2"
+
+wait_for_alert:
+  expected_any_of: ["PaymentHighErrorRate5xx", "OrderHighLatencyP95", "GatewayHighLatencyP95"]
+  timeout_seconds: 90
+
+ground_truth:
+  root_cause_id: "network/retry_storm"
+  accepted_aliases: ["network/cascading_retry"]
+  root_component: "order-service"
+  fault_category: "network"
+
+cleanup:
+  steps:
+    - type: http_post
+      url: "http://localhost:8001/debug/fault/reset"
+    - type: http_post
+      url: "http://localhost:8002/debug/fault/reset"
+    - type: wait_healthy
+      timeout_seconds: 60

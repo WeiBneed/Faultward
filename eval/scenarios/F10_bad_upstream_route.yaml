@@ -1,0 +1,30 @@
+id: F10
+name: "网关上游服务地址配置错误"
+category: config
+split: dev
+remediation_mode: auto
+expected_action_type: rollback_service
+
+inject:
+  steps:
+    - type: container_env_override
+      service: api-gateway
+      env:
+        ORDER_SERVICE_URL: "http://order-service:19999"
+
+wait_for_alert:
+  expected_any_of: ["GatewayHighErrorRate5xx"]
+  timeout_seconds: 90
+
+ground_truth:
+  root_cause_id: "config/bad_upstream_route"
+  accepted_aliases: ["config/bad_env"]
+  root_component: "api-gateway"
+  fault_category: "config"
+
+cleanup:
+  steps:
+    - type: container_env_restore
+      service: api-gateway
+    - type: wait_healthy
+      timeout_seconds: 60
