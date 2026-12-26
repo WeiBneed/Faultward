@@ -1,0 +1,48 @@
+{
+  "mode": "replay-llm",
+  "split": "all",
+  "runs": 1,
+  "generated_at": "2026-12-26T04:53:01.698853Z",
+  "diagnose_time_variance": 1.506996,
+  "metrics": {
+    "overall": {
+      "count": 18,
+      "top1_hits": 18,
+      "top3_hits": 18,
+      "top1_accuracy": "18/18 (100.0%)",
+      "top3_accuracy": "18/18 (100.0%)",
+      "avg_citation_existence_rate": 1.0,
+      "avg_semantic_support_rate": 0.3333,
+      "avg_t_diagnose_s": 9.146,
+      "avg_total_tokens": 2933.9,
+      "avg_cost_usd": 0.004466,
+      "illegal_tool_rate": "0/126 (0.0%)"
+    },
+    "dev": {
+      "count": 10,
+      "top1_hits": 10,
+      "top3_hits": 10,
+      "top1_accuracy": "10/10 (100.0%)",
+      "top3_accuracy": "10/10 (100.0%)",
+      "avg_citation_existence_rate": 1.0,
+      "avg_semantic_support_rate": 0.3333,
+      "avg_t_diagnose_s": 8.934,
+      "avg_total_tokens": 2915.2,
+      "avg_cost_usd": 0.00442,
+      "illegal_tool_rate": "0/70 (0.0%)"
+    },
+    "holdout": {
+      "count": 8,
+      "top1_hits": 8,
+      "top3_hits": 8,
+      "top1_accuracy": "8/8 (100.0%)",
+      "top3_accuracy": "8/8 (100.0%)",
+      "avg_citation_existence_rate": 1.0,
+      "avg_semantic_support_rate": 0.3333,
+      "avg_t_diagnose_s": 9.411,
+      "avg_total_tokens": 2957.4,
+      "avg_cost_usd": 0.004524,
+      "illegal_tool_rate": "0/56 (0.0%)"
+    }
+  }
+}

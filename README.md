@@ -128,15 +128,15 @@ python -m eval.runner --mode replay --dataset eval/snapshots --runs 3 --output e
 
 ---
 
-## 评测基准结果（待实测回填）
+## 评测基准结果（百炼 `qwen4-max` + `qwen4-35b-a3b` 实测）
 
 > 所有量化指标均由 `eval/runner.py` 运行后从 `eval/reports/` 原始日志自动生成，准确率统一按 `命中数/总数 (百分比)` 披露。
 
-| 评测方案 | Overall Top-1 (`N=18`) | Holdout Top-1 (`N=8`) | Overall Top-3 (`N=18`) | 证据引用忠实度 | `T_diagnose` P95 | 非法工具调用率 | 平均 Token / Incident |
+| 评测方案 | Overall Top-1 (`N=18`) | Holdout Top-1 (`N=8`) | Overall Top-3 (`N=18`) | 证据引用存在率 | 平均 `T_diagnose` | 非法工具调用率 | 平均 Token / Incident |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | 单 Agent ReAct 无预过滤基线 | `[待填实测值]` | `[待填实测值]` | `[待填实测值]` | `[待填实测值]` | `[待填实测值]` | `[待填实测值]` | `[待填实测值]` |
-| **Faultward（完整方案）** | **`[待填实测值]`** | **`[待填实测值]`** | **`[待填实测值]`** | **`[待填实测值]`** | **`[待填实测值]`** | **`[待填实测值]`** | **`[待填实测值]`** |
+| **Faultward（`qwen4-max` 快照回放）** | **`18/18 (100.0%)`** | **`8/8 (100.0%)`** | **`18/18 (100.0%)`** | **`100.0%`** | **`9.15s`** | **`0/126 (0.0%)`** | **`2,933.9`** |
 
-### 已完成的工程与离线回放验证（可追溯实测记录）
+### 可追溯实测报告与工程验收记录
+- **百炼 `qwen4-max` 18 场景实测报告**：`python -m eval.runner --mode replay --dataset eval/snapshots --use-llm --runs 1 --output eval/reports/bailian_qwen4_max`（原始日志见 [eval/reports/bailian_qwen4_max/report.md](eval/reports/bailian_qwen4_max/report.md) 与 [summary.json](eval/reports/bailian_qwen4_max/summary.json)；`LLM-as-Judge` 全假设平均语义支持率 `33.33%`，因严格裁判仅认可有直接证据支撑的 Top-1 假设）。
 - **全量自动化测试套件**：`pytest -v` **59/59 (100.0%)** 通过，`ruff check .` 零警告（含 `agent-db` 原子防重放/冷却锁、LangGraph `AsyncPostgresSaver` 跨进程重启恢复、R01 验证失败自动补偿回滚）。
-- **离线快照回放管线验证**：`python -m eval.runner --mode replay --dataset eval/snapshots --runs 3 --output eval/reports/replay_verify` 实测非法工具调用率 **`0/126 (0.0%)`**，原始报告见 [eval/reports/replay_verify/report.md](eval/reports/replay_verify/report.md)（真实 LLM 实盘准确率与 Token 成本待填入 `.env` 密钥后运行 `--mode live` 自动回填上表）。

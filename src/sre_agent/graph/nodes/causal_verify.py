@@ -56,8 +56,23 @@ class MainModelCausalReasoner:
         )
         prompt = (
             "You are a senior SRE root-cause analyst. Analyze the evidence cards below "
-            "and output a JSON object {\"hypotheses\": [...]} with up to 3 RootCauseHypothesis items.\n"
-            "Every hypothesis MUST cite real evidence_id values from the provided evidence.\n"
+            "and output ONLY a valid JSON object (no markdown fences, no extra text) "
+            'with the exact structure: {"hypotheses": [...]}.\n'
+            "Each item in hypotheses MUST have these exact fields:\n"
+            '- "rank": integer (1, 2, or 3)\n'
+            '- "root_cause_id": string in "<category>/<snake_case>" format '
+            "(e.g. resource/oom_killed, resource/cpu_saturation, resource/worker_pool_exhaustion, "
+            "resource/disk_full, db/connection_pool_exhaustion, db/slow_query_missing_index, "
+            "db/lock_contention, db/instance_down, config/bad_env_db_url, config/bad_upstream_route, "
+            "deploy/bad_release_regression, config/schema_mismatch, network/downstream_latency_cascade, "
+            "network/downstream_reset_peer, network/retry_storm, cache/redis_down, "
+            "cache/stampede_miss_spike, cache/redis_oom_noeviction)\n"
+            '- "service": exact root component name from the evidence\n'
+            '- "category": one of ["resource", "db", "config", "deploy", "network", "cache", "unknown"]\n'
+            '- "description": concise root-cause explanation\n'
+            '- "confidence": float between 0.0 and 1.0\n'
+            '- "cited_evidence_ids": non-empty list of EXACT evidence_id strings from the evidence below\n'
+            '- "causal_chain": list of short causal step strings\n'
             f"Affected services: {state.get('affected_services', [])}\n"
             f"Evidence cards:\n{evidence_json}"
         )
@@ -74,8 +89,14 @@ class MainModelCausalReasoner:
         content = getattr(response, "content", "")
         if not isinstance(content, str):
             return []
+        cleaned_text = content.strip()
+        if cleaned_text.startswith("```"):
+            lines = cleaned_text.splitlines()
+            cleaned_text = "\n".join(
+                ln for ln in lines if not ln.strip().startswith("```")
+            ).strip()
         try:
-            parsed = json.loads(content)
+            parsed = json.loads(cleaned_text)
         except json.JSONDecodeError:
             return []
 

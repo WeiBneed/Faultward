@@ -71,8 +71,13 @@ class SingleAgentReActBaseline:
             content = getattr(resp, "content", "")
             if not isinstance(content, str):
                 break
+            cleaned = content.strip()
+            if cleaned.startswith("```"):
+                cleaned = "\n".join(
+                    ln for ln in cleaned.splitlines() if not ln.strip().startswith("```")
+                ).strip()
             try:
-                parsed = json.loads(content)
+                parsed = json.loads(cleaned)
             except json.JSONDecodeError:
                 break
 

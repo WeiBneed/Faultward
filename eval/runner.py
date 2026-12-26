@@ -14,14 +14,21 @@ from typing import Any
 
 import yaml
 
-from eval.judge import RuleFallbackJudge, SemanticJudge, evaluate_semantic_support_rate
+from eval.judge import (
+    LLMSemanticJudge,
+    RuleFallbackJudge,
+    SemanticJudge,
+    evaluate_semantic_support_rate,
+)
 from eval.metrics import (
     ScenarioEvalRecord,
     aggregate_eval_records,
     evaluate_citation_existence,
     evaluate_top_k_hits,
 )
+from sre_agent.config import get_settings
 from sre_agent.graph.builder import build_incident_graph
+from sre_agent.graph.nodes.causal_verify import CausalReasoner, MainModelCausalReasoner
 from sre_agent.graph.state import EvidenceItem, IncidentState, RootCauseHypothesis
 from sre_agent.mcp_client.adapter import MCPToolAdapter, SnapshotTransportInterceptor
 from sre_agent.mcp_client.registry import MCPRegistry
@@ -109,48 +116,64 @@ async def run_single_replay(
     snapshot_path: Path,
     *,
     judge: SemanticJudge,
+    use_llm: bool = False,
 ) -> ScenarioEvalRecord:
-    """基于离线快照文件执行单次 Faultward 诊断评测（零网络、100% 可复现）。"""
+    """基于离线快照文件执行单次 Faultward 诊断评测（支持真实 LLM 或确定性回放）。"""
     snap_data = json.loads(snapshot_path.read_text(encoding="utf-8"))
     anchor_iso = snap_data.get("metadata", {}).get("anchor_iso", "2026-12-26T00:00:00Z")
 
     replayer = SnapshotTransportInterceptor.from_file(snapshot_path, mode="replay")
+    # 真实 LLM 评测时剥离离线测试辅助字段，严防泄题
+    if use_llm:
+        for rec in replayer._records.values():
+            resp = rec.get("response")
+            if isinstance(resp, dict):
+                resp.pop("inferred_root_cause", None)
+                resp.pop("inferred_category", None)
+
     ledger = UsageLedger()
     reg = MCPRegistry.from_urls(ro_token="eval-ro-token", rw_token="eval-rw-token")
     adapter = MCPToolAdapter(reg, snapshot=replayer, usage_ledger=ledger)
 
+    reasoner: CausalReasoner
+    if use_llm:
+        from langchain_openai import ChatOpenAI
+
+        settings = get_settings()
+        llm = ChatOpenAI(
+            api_key=settings.llm_api_key.get_secret_value(),
+            base_url=settings.llm_base_url,
+            model=settings.main_model,
+            temperature=0.0,
+        )
+        reasoner = MainModelCausalReasoner(
+            llm_client=llm,
+            model_name=settings.main_model,
+            usage_ledger=ledger,
+        )
+    else:
+        reasoner = EvidenceFeatureReasoner()
+
     async def _noop_probe(_svc: str) -> bool:
         return True
 
-    # 编译不带 Checkpointer 的无状态诊断图（评估到 RemediationPlan / HITL 之前或终态）
+    # 编译带 MemorySaver 的图以平滑处理 HITL_Approval 挂起并读取诊断结果
+    from langgraph.checkpoint.memory import MemorySaver
+
     graph = build_incident_graph(
         adapter=adapter,
-        reasoner=EvidenceFeatureReasoner(),
+        reasoner=reasoner,
         health_probe=_noop_probe,
-        checkpointer=None,
+        checkpointer=MemorySaver(),
         verify_probe_interval_seconds=0.0,
     )
 
     t_start = time.perf_counter()
     init_state = _make_initial_state(scenario, anchor_iso)
-    # 离线模式不挂起在 HITL_Approval，捕获 interrupt 或直接取诊断结果
-    try:
-        final_state = await graph.ainvoke(init_state)
-    except Exception:
-        # 无 checkpointer 时 interrupt() 会抛出 GraphInterrupt，改用带 MemorySaver 的图读取挂起前状态
-        from langgraph.checkpoint.memory import MemorySaver
-
-        mem_graph = build_incident_graph(
-            adapter=adapter,
-            reasoner=EvidenceFeatureReasoner(),
-            health_probe=_noop_probe,
-            checkpointer=MemorySaver(),
-            verify_probe_interval_seconds=0.0,
-        )
-        cfg = {"configurable": {"thread_id": init_state["incident_id"]}}
-        await mem_graph.ainvoke(init_state, config=cfg)
-        snap = await mem_graph.aget_state(cfg)
-        final_state = snap.values
+    cfg = {"configurable": {"thread_id": init_state["incident_id"]}}
+    await graph.ainvoke(init_state, config=cfg)
+    snap = await graph.aget_state(cfg)
+    final_state = snap.values
 
     t_diagnose = round(time.perf_counter() - t_start, 4)
     hyps: list[RootCauseHypothesis] = list(final_state.get("hypotheses") or [])
@@ -285,10 +308,28 @@ async def run_replay_suite(
     output_dir: Path,
     split: str = "all",
     runs: int = 3,
+    use_llm: bool = False,
+    limit: int | None = None,
 ) -> dict[str, Any]:
-    """执行离线回放评测套件（默认每场景 runs=3 次多数票与方差统计）。"""
+    """执行离线回放评测套件（支持真实 LLM 或确定性回放，默认多数票与方差统计）。"""
     scenarios = load_scenarios(scenarios_dir, split=split)
-    judge = RuleFallbackJudge()
+    if limit is not None and limit > 0:
+        scenarios = scenarios[:limit]
+
+    judge: SemanticJudge
+    if use_llm:
+        from langchain_openai import ChatOpenAI
+
+        settings = get_settings()
+        judge_llm = ChatOpenAI(
+            api_key=settings.llm_api_key.get_secret_value(),
+            base_url=settings.llm_base_url,
+            model=settings.fast_model,
+            temperature=0.0,
+        )
+        judge = LLMSemanticJudge(judge_llm)
+    else:
+        judge = RuleFallbackJudge()
     majority = math.ceil(runs / 2)
 
     final_records: list[ScenarioEvalRecord] = []
@@ -301,7 +342,8 @@ async def run_replay_suite(
                 f"Snapshot file not found: {snap_file}. Run with --init-verify-snapshots first."
             )
         run_results = [
-            await run_single_replay(sc, snap_file, judge=judge) for _ in range(runs)
+            await run_single_replay(sc, snap_file, judge=judge, use_llm=use_llm)
+            for _ in range(runs)
         ]
         all_times.extend(r.t_diagnose_s for r in run_results)
 
@@ -320,7 +362,7 @@ async def run_replay_suite(
 
     variance = round(statistics.pvariance(all_times), 6) if len(all_times) >= 2 else 0.0
     summary: dict[str, Any] = {
-        "mode": "replay",
+        "mode": "replay-llm" if use_llm else "replay",
         "split": split,
         "runs": runs,
         "generated_at": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
@@ -349,6 +391,8 @@ def main() -> None:
     parser.add_argument("--split", choices=["all", "dev", "holdout"], default="all")
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--output", type=Path, default=Path("eval/reports/replay_verify"))
+    parser.add_argument("--use-llm", action="store_true", help="使用 .env 中的真实 LLM 执行推理与裁判")
+    parser.add_argument("--limit", type=int, default=None, help="仅评测前 N 个场景（用于快速试跑）")
     parser.add_argument(
         "--init-verify-snapshots",
         action="store_true",
@@ -368,12 +412,15 @@ def main() -> None:
                 output_dir=args.output,
                 split=args.split,
                 runs=max(1, args.runs),
+                use_llm=args.use_llm,
+                limit=args.limit,
             )
         )
         ov = summary["metrics"]["overall"]
         print(
-            f"[replay x{args.runs}] Overall Top-1: {ov['top1_accuracy']} | "
-            f"Top-3: {ov['top3_accuracy']} | Illegal Tools: {ov['illegal_tool_rate']} | "
+            f"[{summary['mode']} x{args.runs}] Overall Top-1: {ov['top1_accuracy']} | "
+            f"Top-3: {ov['top3_accuracy']} | Semantic: {ov['avg_semantic_support_rate']:.2%} | "
+            f"Avg Tokens: {ov['avg_total_tokens']} | Illegal Tools: {ov['illegal_tool_rate']} | "
             f"Report: {args.output / 'report.md'}"
         )
     else:

@@ -50,8 +50,13 @@ class LLMSemanticJudge:
         content = getattr(resp, "content", "")
         if not isinstance(content, str):
             return False, "Invalid judge response"
+        cleaned = content.strip()
+        if cleaned.startswith("```"):
+            cleaned = "\n".join(
+                ln for ln in cleaned.splitlines() if not ln.strip().startswith("```")
+            ).strip()
         try:
-            parsed = json.loads(content)
+            parsed = json.loads(cleaned)
             return bool(parsed.get("supported", False)), str(parsed.get("reason", ""))
         except json.JSONDecodeError:
             return False, "Non-JSON judge response"
