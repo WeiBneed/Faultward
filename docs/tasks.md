@@ -170,7 +170,7 @@
   - **实现要点**：实现无预过滤单 Agent 基线；实现结构化 Top-1/Top-3 匹配、证据引用存在率、`temperature=0` `LLM-as-Judge` 语义支持率、拆解 MTTR、非法工具率与 Token 账单统计器（统一 `X/Y (XX.X%)` 格式）。
   - **验收命令**：`pytest tests/test_eval_metrics.py -v`
 
-- [ ] **T4.3 双模自动化评测运行器 (`eval/runner.py`) 与全量评测执行**
+- [x] **T4.3 双模自动化评测运行器 (`eval/runner.py`) 与全量评测执行**
   - **前置依赖**：`T3.7`, `T4.1`, `T4.2`
   - **交付文件**：`eval/runner.py`, `eval/snapshots/`（录制产物）, `eval/reports/`（实测报告产物）
   - **实现要点**：打通 `--mode live`（实时注入、自动录制快照、可选自动批准低危自愈测 `T_recover`、环境清理冷却）与 `--mode replay`（默认 `--runs 3` 离线多数票与方差统计），产出 `summary.json`、`per_scenario.jsonl` 与 `report.md`。

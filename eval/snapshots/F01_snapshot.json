@@ -1,0 +1,125 @@
+{
+  "metadata": {
+    "anchor_iso": "2026-12-26T00:00:00Z",
+    "kind": "verify_snapshot",
+    "scenario_id": "F01"
+  },
+  "records": {
+    "docker-ops-mcp-ro::get_container_stats::5ba92c2e2f83c8b6": {
+      "arguments": {
+        "name": "order-service"
+      },
+      "response": {
+        "anomaly_score": 0.91,
+        "first_breach_ts": "2026-12-26T00:00:00Z",
+        "inferred_category": "resource",
+        "inferred_root_cause": "resource/oom_killed",
+        "service": "order-service",
+        "summary": "Observed resource/oom_killed on order-service"
+      },
+      "server_name": "docker-ops-mcp-ro",
+      "tool_name": "get_container_stats"
+    },
+    "docker-ops-mcp-ro::inspect_container::5ba92c2e2f83c8b6": {
+      "arguments": {
+        "name": "order-service"
+      },
+      "response": {
+        "anomaly_score": 0.91,
+        "first_breach_ts": "2026-12-26T00:00:00Z",
+        "inferred_category": "resource",
+        "inferred_root_cause": "resource/oom_killed",
+        "service": "order-service",
+        "summary": "Observed resource/oom_killed on order-service"
+      },
+      "server_name": "docker-ops-mcp-ro",
+      "tool_name": "inspect_container"
+    },
+    "docker-ops-mcp-ro::list_lab_containers::44136fa355b3678a": {
+      "arguments": {},
+      "response": {
+        "anomaly_score": 0.91,
+        "first_breach_ts": "2026-12-26T00:00:00Z",
+        "inferred_category": "resource",
+        "inferred_root_cause": "resource/oom_killed",
+        "service": "order-service",
+        "summary": "Observed resource/oom_killed on order-service"
+      },
+      "server_name": "docker-ops-mcp-ro",
+      "tool_name": "list_lab_containers"
+    },
+    "loki-mcp::get_error_log_clusters::5f7feb05499713c1": {
+      "arguments": {
+        "end_iso": "2026-12-26T00:02:00Z",
+        "limit": 10,
+        "service": "order-service",
+        "start_iso": "2026-12-25T23:55:00Z"
+      },
+      "response": {
+        "anomaly_score": 0.88,
+        "first_breach_ts": "2026-12-26T00:00:00Z",
+        "inferred_category": "resource",
+        "inferred_root_cause": "resource/oom_killed",
+        "service": "order-service",
+        "summary": "Observed resource/oom_killed on order-service"
+      },
+      "server_name": "loki-mcp",
+      "tool_name": "get_error_log_clusters"
+    },
+    "prometheus-mcp::get_service_sli_summary::b3dd12c43a9c8d1b": {
+      "arguments": {
+        "end_iso": "2026-12-26T00:02:00Z",
+        "service": "order-service",
+        "start_iso": "2026-12-25T23:55:00Z"
+      },
+      "response": {
+        "anomaly_score": 0.91,
+        "first_breach_ts": "2026-12-26T00:00:00Z",
+        "inferred_category": "resource",
+        "inferred_root_cause": "resource/oom_killed",
+        "service": "order-service",
+        "summary": "Observed resource/oom_killed on order-service"
+      },
+      "server_name": "prometheus-mcp",
+      "tool_name": "get_service_sli_summary"
+    },
+    "prometheus-mcp::query_range_anomaly::41252302e1c7f4cb": {
+      "arguments": {
+        "baseline_end_iso": "2026-12-25T23:55:00Z",
+        "baseline_start_iso": "2026-12-25T23:40:00Z",
+        "incident_end_iso": "2026-12-26T00:02:00Z",
+        "incident_start_iso": "2026-12-25T23:55:00Z",
+        "metric_expr": "rate(http_requests_total{service=\"order-service\",status=~\"5..\"}[1m])"
+      },
+      "response": {
+        "anomaly_score": 0.91,
+        "first_breach_ts": "2026-12-26T00:00:00Z",
+        "inferred_category": "resource",
+        "inferred_root_cause": "resource/oom_killed",
+        "service": "order-service",
+        "summary": "Observed resource/oom_killed on order-service"
+      },
+      "server_name": "prometheus-mcp",
+      "tool_name": "query_range_anomaly"
+    },
+    "tempo-mcp::find_slow_or_error_traces::ba97f857d7f8f1ac": {
+      "arguments": {
+        "end_iso": "2026-12-26T00:02:00Z",
+        "limit": 5,
+        "service": "order-service",
+        "start_iso": "2026-12-25T23:55:00Z"
+      },
+      "response": {
+        "anomaly_score": 0.84,
+        "first_breach_ts": "2026-12-26T00:00:00Z",
+        "inferred_category": "resource",
+        "inferred_root_cause": "resource/oom_killed",
+        "service": "order-service",
+        "summary": "Observed resource/oom_killed on order-service",
+        "traces": []
+      },
+      "server_name": "tempo-mcp",
+      "tool_name": "find_slow_or_error_traces"
+    }
+  }
+}

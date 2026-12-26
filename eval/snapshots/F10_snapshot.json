@@ -1,0 +1,125 @@
+{
+  "metadata": {
+    "anchor_iso": "2026-12-26T00:00:00Z",
+    "kind": "verify_snapshot",
+    "scenario_id": "F10"
+  },
+  "records": {
+    "docker-ops-mcp-ro::get_container_stats::ffdfbe74c05b34ec": {
+      "arguments": {
+        "name": "api-gateway"
+      },
+      "response": {
+        "anomaly_score": 0.91,
+        "first_breach_ts": "2026-12-26T00:00:00Z",
+        "inferred_category": "config",
+        "inferred_root_cause": "config/bad_upstream_route",
+        "service": "api-gateway",
+        "summary": "Observed config/bad_upstream_route on api-gateway"
+      },
+      "server_name": "docker-ops-mcp-ro",
+      "tool_name": "get_container_stats"
+    },
+    "docker-ops-mcp-ro::inspect_container::ffdfbe74c05b34ec": {
+      "arguments": {
+        "name": "api-gateway"
+      },
+      "response": {
+        "anomaly_score": 0.91,
+        "first_breach_ts": "2026-12-26T00:00:00Z",
+        "inferred_category": "config",
+        "inferred_root_cause": "config/bad_upstream_route",
+        "service": "api-gateway",
+        "summary": "Observed config/bad_upstream_route on api-gateway"
+      },
+      "server_name": "docker-ops-mcp-ro",
+      "tool_name": "inspect_container"
+    },
+    "docker-ops-mcp-ro::list_lab_containers::44136fa355b3678a": {
+      "arguments": {},
+      "response": {
+        "anomaly_score": 0.91,
+        "first_breach_ts": "2026-12-26T00:00:00Z",
+        "inferred_category": "config",
+        "inferred_root_cause": "config/bad_upstream_route",
+        "service": "api-gateway",
+        "summary": "Observed config/bad_upstream_route on api-gateway"
+      },
+      "server_name": "docker-ops-mcp-ro",
+      "tool_name": "list_lab_containers"
+    },
+    "loki-mcp::get_error_log_clusters::2bc25c1bece1acbc": {
+      "arguments": {
+        "end_iso": "2026-12-26T00:02:00Z",
+        "limit": 10,
+        "service": "api-gateway",
+        "start_iso": "2026-12-25T23:55:00Z"
+      },
+      "response": {
+        "anomaly_score": 0.88,
+        "first_breach_ts": "2026-12-26T00:00:00Z",
+        "inferred_category": "config",
+        "inferred_root_cause": "config/bad_upstream_route",
+        "service": "api-gateway",
+        "summary": "Observed config/bad_upstream_route on api-gateway"
+      },
+      "server_name": "loki-mcp",
+      "tool_name": "get_error_log_clusters"
+    },
+    "prometheus-mcp::get_service_sli_summary::4031ac7f06561ef3": {
+      "arguments": {
+        "end_iso": "2026-12-26T00:02:00Z",
+        "service": "api-gateway",
+        "start_iso": "2026-12-25T23:55:00Z"
+      },
+      "response": {
+        "anomaly_score": 0.91,
+        "first_breach_ts": "2026-12-26T00:00:00Z",
+        "inferred_category": "config",
+        "inferred_root_cause": "config/bad_upstream_route",
+        "service": "api-gateway",
+        "summary": "Observed config/bad_upstream_route on api-gateway"
+      },
+      "server_name": "prometheus-mcp",
+      "tool_name": "get_service_sli_summary"
+    },
+    "prometheus-mcp::query_range_anomaly::a55f8c55126f53e3": {
+      "arguments": {
+        "baseline_end_iso": "2026-12-25T23:55:00Z",
+        "baseline_start_iso": "2026-12-25T23:40:00Z",
+        "incident_end_iso": "2026-12-26T00:02:00Z",
+        "incident_start_iso": "2026-12-25T23:55:00Z",
+        "metric_expr": "rate(http_requests_total{service=\"api-gateway\",status=~\"5..\"}[1m])"
+      },
+      "response": {
+        "anomaly_score": 0.91,
+        "first_breach_ts": "2026-12-26T00:00:00Z",
+        "inferred_category": "config",
+        "inferred_root_cause": "config/bad_upstream_route",
+        "service": "api-gateway",
+        "summary": "Observed config/bad_upstream_route on api-gateway"
+      },
+      "server_name": "prometheus-mcp",
+      "tool_name": "query_range_anomaly"
+    },
+    "tempo-mcp::find_slow_or_error_traces::3a1494874c15f2b5": {
+      "arguments": {
+        "end_iso": "2026-12-26T00:02:00Z",
+        "limit": 5,
+        "service": "api-gateway",
+        "start_iso": "2026-12-25T23:55:00Z"
+      },
+      "response": {
+        "anomaly_score": 0.84,
+        "first_breach_ts": "2026-12-26T00:00:00Z",
+        "inferred_category": "config",
+        "inferred_root_cause": "config/bad_upstream_route",
+        "service": "api-gateway",
+        "summary": "Observed config/bad_upstream_route on api-gateway",
+        "traces": []
+      },
+      "server_name": "tempo-mcp",
+      "tool_name": "find_slow_or_error_traces"
+    }
+  }
+}

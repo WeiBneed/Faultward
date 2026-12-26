@@ -1,0 +1,125 @@
+{
+  "metadata": {
+    "anchor_iso": "2026-12-26T00:00:00Z",
+    "kind": "verify_snapshot",
+    "scenario_id": "F13"
+  },
+  "records": {
+    "docker-ops-mcp-ro::get_container_stats::d8f10c1a08fb998c": {
+      "arguments": {
+        "name": "payment-service"
+      },
+      "response": {
+        "anomaly_score": 0.91,
+        "first_breach_ts": "2026-12-26T00:00:00Z",
+        "inferred_category": "network",
+        "inferred_root_cause": "network/downstream_latency_cascade",
+        "service": "payment-service",
+        "summary": "Observed network/downstream_latency_cascade on payment-service"
+      },
+      "server_name": "docker-ops-mcp-ro",
+      "tool_name": "get_container_stats"
+    },
+    "docker-ops-mcp-ro::inspect_container::d8f10c1a08fb998c": {
+      "arguments": {
+        "name": "payment-service"
+      },
+      "response": {
+        "anomaly_score": 0.91,
+        "first_breach_ts": "2026-12-26T00:00:00Z",
+        "inferred_category": "network",
+        "inferred_root_cause": "network/downstream_latency_cascade",
+        "service": "payment-service",
+        "summary": "Observed network/downstream_latency_cascade on payment-service"
+      },
+      "server_name": "docker-ops-mcp-ro",
+      "tool_name": "inspect_container"
+    },
+    "docker-ops-mcp-ro::list_lab_containers::44136fa355b3678a": {
+      "arguments": {},
+      "response": {
+        "anomaly_score": 0.91,
+        "first_breach_ts": "2026-12-26T00:00:00Z",
+        "inferred_category": "network",
+        "inferred_root_cause": "network/downstream_latency_cascade",
+        "service": "payment-service",
+        "summary": "Observed network/downstream_latency_cascade on payment-service"
+      },
+      "server_name": "docker-ops-mcp-ro",
+      "tool_name": "list_lab_containers"
+    },
+    "loki-mcp::get_error_log_clusters::f05f9d47920feec1": {
+      "arguments": {
+        "end_iso": "2026-12-26T00:02:00Z",
+        "limit": 10,
+        "service": "payment-service",
+        "start_iso": "2026-12-25T23:55:00Z"
+      },
+      "response": {
+        "anomaly_score": 0.88,
+        "first_breach_ts": "2026-12-26T00:00:00Z",
+        "inferred_category": "network",
+        "inferred_root_cause": "network/downstream_latency_cascade",
+        "service": "payment-service",
+        "summary": "Observed network/downstream_latency_cascade on payment-service"
+      },
+      "server_name": "loki-mcp",
+      "tool_name": "get_error_log_clusters"
+    },
+    "prometheus-mcp::get_service_sli_summary::394979f7caef4820": {
+      "arguments": {
+        "end_iso": "2026-12-26T00:02:00Z",
+        "service": "payment-service",
+        "start_iso": "2026-12-25T23:55:00Z"
+      },
+      "response": {
+        "anomaly_score": 0.91,
+        "first_breach_ts": "2026-12-26T00:00:00Z",
+        "inferred_category": "network",
+        "inferred_root_cause": "network/downstream_latency_cascade",
+        "service": "payment-service",
+        "summary": "Observed network/downstream_latency_cascade on payment-service"
+      },
+      "server_name": "prometheus-mcp",
+      "tool_name": "get_service_sli_summary"
+    },
+    "prometheus-mcp::query_range_anomaly::e6586889a50e9e7f": {
+      "arguments": {
+        "baseline_end_iso": "2026-12-25T23:55:00Z",
+        "baseline_start_iso": "2026-12-25T23:40:00Z",
+        "incident_end_iso": "2026-12-26T00:02:00Z",
+        "incident_start_iso": "2026-12-25T23:55:00Z",
+        "metric_expr": "rate(http_requests_total{service=\"payment-service\",status=~\"5..\"}[1m])"
+      },
+      "response": {
+        "anomaly_score": 0.91,
+        "first_breach_ts": "2026-12-26T00:00:00Z",
+        "inferred_category": "network",
+        "inferred_root_cause": "network/downstream_latency_cascade",
+        "service": "payment-service",
+        "summary": "Observed network/downstream_latency_cascade on payment-service"
+      },
+      "server_name": "prometheus-mcp",
+      "tool_name": "query_range_anomaly"
+    },
+    "tempo-mcp::find_slow_or_error_traces::c779121c8e9f81e9": {
+      "arguments": {
+        "end_iso": "2026-12-26T00:02:00Z",
+        "limit": 5,
+        "service": "payment-service",
+        "start_iso": "2026-12-25T23:55:00Z"
+      },
+      "response": {
+        "anomaly_score": 0.84,
+        "first_breach_ts": "2026-12-26T00:00:00Z",
+        "inferred_category": "network",
+        "inferred_root_cause": "network/downstream_latency_cascade",
+        "service": "payment-service",
+        "summary": "Observed network/downstream_latency_cascade on payment-service",
+        "traces": []
+      },
+      "server_name": "tempo-mcp",
+      "tool_name": "find_slow_or_error_traces"
+    }
+  }
+}

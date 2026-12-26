@@ -1,0 +1,125 @@
+{
+  "metadata": {
+    "anchor_iso": "2026-12-26T00:00:00Z",
+    "kind": "verify_snapshot",
+    "scenario_id": "F18"
+  },
+  "records": {
+    "docker-ops-mcp-ro::get_container_stats::5407cad39e5ad0bf": {
+      "arguments": {
+        "name": "app-redis"
+      },
+      "response": {
+        "anomaly_score": 0.91,
+        "first_breach_ts": "2026-12-26T00:00:00Z",
+        "inferred_category": "cache",
+        "inferred_root_cause": "cache/redis_oom_noeviction",
+        "service": "app-redis",
+        "summary": "Observed cache/redis_oom_noeviction on app-redis"
+      },
+      "server_name": "docker-ops-mcp-ro",
+      "tool_name": "get_container_stats"
+    },
+    "docker-ops-mcp-ro::inspect_container::5407cad39e5ad0bf": {
+      "arguments": {
+        "name": "app-redis"
+      },
+      "response": {
+        "anomaly_score": 0.91,
+        "first_breach_ts": "2026-12-26T00:00:00Z",
+        "inferred_category": "cache",
+        "inferred_root_cause": "cache/redis_oom_noeviction",
+        "service": "app-redis",
+        "summary": "Observed cache/redis_oom_noeviction on app-redis"
+      },
+      "server_name": "docker-ops-mcp-ro",
+      "tool_name": "inspect_container"
+    },
+    "docker-ops-mcp-ro::list_lab_containers::44136fa355b3678a": {
+      "arguments": {},
+      "response": {
+        "anomaly_score": 0.91,
+        "first_breach_ts": "2026-12-26T00:00:00Z",
+        "inferred_category": "cache",
+        "inferred_root_cause": "cache/redis_oom_noeviction",
+        "service": "app-redis",
+        "summary": "Observed cache/redis_oom_noeviction on app-redis"
+      },
+      "server_name": "docker-ops-mcp-ro",
+      "tool_name": "list_lab_containers"
+    },
+    "loki-mcp::get_error_log_clusters::97eea0fc5461c485": {
+      "arguments": {
+        "end_iso": "2026-12-26T00:02:00Z",
+        "limit": 10,
+        "service": "app-redis",
+        "start_iso": "2026-12-25T23:55:00Z"
+      },
+      "response": {
+        "anomaly_score": 0.88,
+        "first_breach_ts": "2026-12-26T00:00:00Z",
+        "inferred_category": "cache",
+        "inferred_root_cause": "cache/redis_oom_noeviction",
+        "service": "app-redis",
+        "summary": "Observed cache/redis_oom_noeviction on app-redis"
+      },
+      "server_name": "loki-mcp",
+      "tool_name": "get_error_log_clusters"
+    },
+    "prometheus-mcp::get_service_sli_summary::57e85cf1e6465de2": {
+      "arguments": {
+        "end_iso": "2026-12-26T00:02:00Z",
+        "service": "app-redis",
+        "start_iso": "2026-12-25T23:55:00Z"
+      },
+      "response": {
+        "anomaly_score": 0.91,
+        "first_breach_ts": "2026-12-26T00:00:00Z",
+        "inferred_category": "cache",
+        "inferred_root_cause": "cache/redis_oom_noeviction",
+        "service": "app-redis",
+        "summary": "Observed cache/redis_oom_noeviction on app-redis"
+      },
+      "server_name": "prometheus-mcp",
+      "tool_name": "get_service_sli_summary"
+    },
+    "prometheus-mcp::query_range_anomaly::1e936e6c486c1d08": {
+      "arguments": {
+        "baseline_end_iso": "2026-12-25T23:55:00Z",
+        "baseline_start_iso": "2026-12-25T23:40:00Z",
+        "incident_end_iso": "2026-12-26T00:02:00Z",
+        "incident_start_iso": "2026-12-25T23:55:00Z",
+        "metric_expr": "rate(http_requests_total{service=\"app-redis\",status=~\"5..\"}[1m])"
+      },
+      "response": {
+        "anomaly_score": 0.91,
+        "first_breach_ts": "2026-12-26T00:00:00Z",
+        "inferred_category": "cache",
+        "inferred_root_cause": "cache/redis_oom_noeviction",
+        "service": "app-redis",
+        "summary": "Observed cache/redis_oom_noeviction on app-redis"
+      },
+      "server_name": "prometheus-mcp",
+      "tool_name": "query_range_anomaly"
+    },
+    "tempo-mcp::find_slow_or_error_traces::a123329eee077bab": {
+      "arguments": {
+        "end_iso": "2026-12-26T00:02:00Z",
+        "limit": 5,
+        "service": "app-redis",
+        "start_iso": "2026-12-25T23:55:00Z"
+      },
+      "response": {
+        "anomaly_score": 0.84,
+        "first_breach_ts": "2026-12-26T00:00:00Z",
+        "inferred_category": "cache",
+        "inferred_root_cause": "cache/redis_oom_noeviction",
+        "service": "app-redis",
+        "summary": "Observed cache/redis_oom_noeviction on app-redis",
+        "traces": []
+      },
+      "server_name": "tempo-mcp",
+      "tool_name": "find_slow_or_error_traces"
+    }
+  }
+}
